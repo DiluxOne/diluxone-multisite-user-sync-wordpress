@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 101,
+  "prd_sha256": "02400ddba1bfb100b5dd8e945a9987bfac85a80b038df259a87dc003e3776f9d",
+  "prd": "### Problem\n\nWordPress 7.2 is out, and the required check \"WordPress Plugin Check\" now fails on every pull request with `outdated_tested_upto_header`: \"Tested up to: 7.1 < 7.2\" (`readme.txt`). It will fail every pull request until the header moves (it already fails DiluxOne/diluxone-users-wordpress#257).\n\n### Scope\n\n- `readme.txt`'s `Tested up to:` set to 7.2, after the plugin's suites pass on WordPress 7.2.\n\n### Out of scope\n\n- `Requires at least` and `Requires PHP`.\n- Any change to PHP, CSS or JavaScript.\n\n### Acceptance criteria\n\n- C1: Given `readme.txt` on the branch, when its headers are read, then `Tested up to:` is 7.2.\n- C2: Given the branch, when \"WordPress Plugin Check\" runs, then it reports no `outdated_tested_upto_header` error.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-10T22:31:44Z",
+  "policy": "DiluxOne/.github@7213852f4676"
+}
