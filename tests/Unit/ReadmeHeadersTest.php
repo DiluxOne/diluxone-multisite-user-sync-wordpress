@@ -49,4 +49,20 @@ final class ReadmeHeadersTest extends TestCase {
 		$this->assertArrayHasKey( 'Tested up to', $headers );
 		$this->assertSame( '7.2', $headers['Tested up to'] );
 	}
+
+	/**
+	 * Plugin Check's `outdated_tested_upto_header` compares the header's
+	 * major.minor with the current WordPress's (7.2) and fails when it is
+	 * lower; the same comparison here.
+	 */
+	public function test_tested_up_to_is_not_outdated_for_plugin_check(): void {
+		$current_wordpress = '7.2';
+		$tested_up_to      = $this->readme_headers()['Tested up to'] ?? '';
+
+		$this->assertMatchesRegularExpression( '/^\d+\.\d+$/', $tested_up_to );
+		$this->assertFalse(
+			version_compare( $tested_up_to, $current_wordpress, '<' ),
+			"Tested up to: {$tested_up_to} < {$current_wordpress}"
+		);
+	}
 }
