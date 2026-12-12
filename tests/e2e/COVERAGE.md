@@ -86,6 +86,7 @@ the same pull request. How many of the plugin's lines each layer runs is
 | Single site: activating explains and deactivates | `single/single-site` › activating it explains… | — | `RequirementsCheckerTest` |
 | Single site: nothing hooked, nothing stored, no menu | `single/single-site` › while it was active it hooked nothing… | — | `PluginTest` |
 | Single site: a WP-CLI command that fires `admin_init` leaves it active | `single/single-site` › a WP-CLI command that fires admin_init… | — | `RequirementsCheckerTest` |
+| Single site: Plugin Check runs to the end with the plugin active | `single/single-site` › Plugin Check runs to the end… | — | `RequirementsCheckerTest` |
 | WordPress older than Requires at least: deactivates and names the version | — | `PluginWiringIntegrationTest` | `RequirementsCheckerTest` |
 | Network: every trigger, menu and the queue hooked | — | `PluginBootstrapTest`, `PluginWiringIntegrationTest` | `PluginTest` |
 | Translations left to WordPress (no `load_plugin_textdomain`) | — | `PluginBootstrapTest` | `PluginTest` |

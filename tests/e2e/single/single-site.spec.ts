@@ -108,3 +108,14 @@ test('a WP-CLI command that fires admin_init leaves it active and finishes', () 
 
 	cli(['plugin', 'deactivate', SLUG]);
 });
+
+test('Plugin Check runs to the end with the plugin active', () => {
+	// What `make plugin-check` and the "WordPress Plugin Check" job run, on the
+	// Plugin Check environment's own site, where Plugin Check is installed.
+	const pcp = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'cli' });
+	pcp(['plugin', 'activate', SLUG]);
+
+	const out = outputOf(() => pcp(['plugin', 'check', SLUG, '--format=table', '--severity=5']));
+	expect(out).not.toContain('requires WordPress Multisite');
+	expect(pcp(['plugin', 'status', SLUG])).toContain('Active');
+});
