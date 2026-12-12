@@ -60,4 +60,11 @@ final class PhpMinimumTest extends TestCase {
 		$this->assertStringStartsWith( '* Breaking changes:', $lines[0] );
 		$this->assertStringContainsString( 'PHP 8.3', $lines[0] );
 	}
+
+	public function test_composer_resolves_for_php_8_3(): void {
+		$composer = json_decode( $this->read( 'composer.json' ), true );
+		$this->assertIsArray( $composer );
+		$this->assertSame( '>=8.3', $composer['require']['php'] ?? null );
+		$this->assertMatchesRegularExpression( '/^8\.3\.\d+$/', (string) ( $composer['config']['platform']['php'] ?? '' ) );
+	}
 }

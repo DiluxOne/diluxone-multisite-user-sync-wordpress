@@ -8,7 +8,7 @@
         "forum": "https://wordpress.org/support/plugin/wpm-user-sync/"
     },
     "require": {
-        "php": ">=8.0"
+        "php": ">=8.3"
     },
     "require-dev": {
         "brain/monkey": "^2.7",
@@ -36,6 +36,9 @@
         }
     },
     "config": {
+        "platform": {
+            "php": "8.3.37"
+        },
         "sort-packages": true,
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
