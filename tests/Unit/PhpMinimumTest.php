@@ -48,4 +48,16 @@ final class PhpMinimumTest extends TestCase {
 	public function test_main_plugin_file_requires_php_8_3(): void {
 		$this->assertMatchesRegularExpression( '/^\s*\*\s*Requires PHP:\s*8\.3\s*$/m', $this->read( 'wpm-user-sync.php' ) );
 	}
+
+	public function test_changelog_fragment_announces_the_breaking_change(): void {
+		$lines = array_values(
+			array_filter(
+				explode( "\n", $this->read( 'changelog.d/106.md' ) ),
+				static fn ( string $line ): bool => '' !== trim( $line )
+			)
+		);
+		$this->assertCount( 1, $lines, 'changelog.d/106.md is one bullet.' );
+		$this->assertStringStartsWith( '* Breaking changes:', $lines[0] );
+		$this->assertStringContainsString( 'PHP 8.3', $lines[0] );
+	}
 }
