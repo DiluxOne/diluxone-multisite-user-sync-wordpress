@@ -49,7 +49,15 @@ final class PhpMinimumTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^\s*\*\s*Requires PHP:\s*8\.3\s*$/m', $this->read( 'wpm-user-sync.php' ) );
 	}
 
+	/**
+	 * The fragment is a one-off release artifact: the release pull request
+	 * writes it into readme.txt and removes it (docs/release.md), so once it
+	 * is gone there is nothing left to check here.
+	 */
 	public function test_changelog_fragment_announces_the_breaking_change(): void {
+		if ( ! is_file( dirname( __DIR__, 2 ) . '/changelog.d/106.md' ) ) {
+			$this->markTestSkipped( 'changelog.d/106.md has been released into readme.txt.' );
+		}
 		$lines = array_values(
 			array_filter(
 				explode( "\n", $this->read( 'changelog.d/106.md' ) ),

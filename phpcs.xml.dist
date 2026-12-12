@@ -90,7 +90,7 @@
         <severity>0</severity>
     </rule>
 
-    <!-- Property and parameter docblocks redundant with PHP 8.0+ typed
+    <!-- Property and parameter docblocks redundant with PHP 8.3+ typed
          declarations. `private bool $in_sync` is more authoritative
          than `@var bool $in_sync`. Same for parameters: `function f( int $x )`
          conveys exactly what `@param int $x` would. We keep
