@@ -70,6 +70,8 @@ final class RequirementsCheckerTest extends TestCase {
 	}
 
 	public function test_a_single_site_deactivates_the_plugin_and_says_it_needs_a_network(): void {
+		// An administrator's admin request, not a WP-CLI command (which is left alone).
+		$this->assertFalse( defined( 'WP_CLI' ) && WP_CLI, 'This request is not a WP-CLI command.' );
 		Functions\when( 'is_plugin_active' )->justReturn( true );
 		Functions\when( 'is_multisite' )->justReturn( false );
 		Functions\expect( 'deactivate_plugins' )->once()->with( 'wpm-user-sync/wpm-user-sync.php' );
