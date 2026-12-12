@@ -10,7 +10,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wpm-user-sync
  * Requires at least: 6.6
- * Requires PHP: 8.0
+ * Requires PHP: 8.3
  * Network: true
  *
  * @package WPMUS

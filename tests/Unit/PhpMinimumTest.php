@@ -40,4 +40,12 @@ final class PhpMinimumTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^MIN_PHP_PATCH\s*\?=\s*8\.3\.\d+\s*$/m', $makefile );
 		$this->assertDoesNotMatchRegularExpression( '/^MIN_PHP(_PATCH)?\s*\?=\s*(7\.|8\.[0-2])/m', $makefile );
 	}
+
+	public function test_readme_requires_php_8_3(): void {
+		$this->assertMatchesRegularExpression( '/^Requires PHP:\s*8\.3\s*$/m', $this->read( 'readme.txt' ) );
+	}
+
+	public function test_main_plugin_file_requires_php_8_3(): void {
+		$this->assertMatchesRegularExpression( '/^\s*\*\s*Requires PHP:\s*8\.3\s*$/m', $this->read( 'wpm-user-sync.php' ) );
+	}
 }
