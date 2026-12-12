@@ -3,7 +3,7 @@
     <description>
         WordPress Coding Standards configuration for DiluxOne Multisite User Sync (wpm-user-sync).
         Strict mode — runs the full WordPress ruleset (Core + Docs + Extra) plus
-        PHP 8.0+ compatibility checks. No baseline.
+        PHP 8.3+ compatibility checks. No baseline.
     </description>
 
     <!-- Files / paths to scan -->
@@ -121,7 +121,7 @@
     <!-- Plugin minimum WordPress version (matches readme.txt) -->
     <config name="minimum_supported_wp_version" value="6.6"/>
 
-    <!-- PHP compatibility: must run cleanly on PHP 8.0 and up -->
-    <config name="testVersion" value="8.0-"/>
+    <!-- PHP compatibility: must run cleanly on PHP 8.3 and up -->
+    <config name="testVersion" value="8.3-"/>
     <rule ref="PHPCompatibilityWP"/>
 </ruleset>

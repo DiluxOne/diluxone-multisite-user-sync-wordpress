@@ -1,0 +1,43 @@
+<?php
+/**
+ * The plugin's PHP minimum is 8.3 wherever it is stated: the analysis
+ * configs, the Makefile's minimum-PHP unit lane, the plugin headers,
+ * Composer's platform and the changelog fragment that announces it
+ * (DiluxOne/.github#1108).
+ *
+ * @package WPMUS\Tests\Unit
+ */
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+final class PhpMinimumTest extends TestCase {
+
+	private function read( string $relative ): string {
+		$path = dirname( __DIR__, 2 ) . '/' . $relative;
+		$this->assertFileExists( $path );
+		return (string) file_get_contents( $path );
+	}
+
+	public function test_phpstan_analyses_for_php_8_3(): void {
+		$neon = $this->read( 'phpstan.neon' );
+		$this->assertMatchesRegularExpression( '/^\s*phpVersion:\s*80300\s*$/m', $neon );
+		$this->assertDoesNotMatchRegularExpression( '/phpVersion:\s*80[0-2]\d\d\b/', $neon );
+	}
+
+	public function test_phpcompatibility_tests_from_php_8_3(): void {
+		$xml = $this->read( 'phpcs.xml.dist' );
+		$this->assertStringContainsString( '<config name="testVersion" value="8.3-"/>', $xml );
+		$this->assertDoesNotMatchRegularExpression( '/name="testVersion" value="(7\.\d|8\.[0-2])-/', $xml );
+	}
+
+	public function test_makefile_minimum_php_lane_is_8_3(): void {
+		$makefile = $this->read( 'Makefile' );
+		$this->assertMatchesRegularExpression( '/^MIN_PHP\s*\?=\s*8\.3\s*$/m', $makefile );
+		$this->assertMatchesRegularExpression( '/^MIN_PHP_PATCH\s*\?=\s*8\.3\.\d+\s*$/m', $makefile );
+		$this->assertDoesNotMatchRegularExpression( '/^MIN_PHP(_PATCH)?\s*\?=\s*(7\.|8\.[0-2])/m', $makefile );
+	}
+}
