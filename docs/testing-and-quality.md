@@ -15,10 +15,10 @@ gate locally.
 | Layer | Tool | Catches | Suite | Make target |
 | --- | --- | --- | --- | --- |
 | Conventions | the organisation's pipeline, lychee | Branch name, PR title and commit headers; an accepted issue the pull request closes, of a Type that fits; the description's What changes and Why; no "Generated with …" footer; broken relative doc links; retired product names. | conventions | `make docs-check` (links, names) |
-| Syntax | `php -l` on PHP 8.0 to 8.5, the shipped files | Syntax the minimum PHP cannot parse. | fast | — |
+| Syntax | `php -l` on PHP 8.3 to 8.5, the shipped files | Syntax the minimum PHP cannot parse. | fast | — |
 | Unit tests | PHPUnit 9 + Brain Monkey + Mockery, same PHP matrix (each lane resolves the packages for its own PHP, the analysis tools left out) | Logic regressions without WordPress. | fast | `make test`, `make test-unit-min` |
-| Coding style | PHPCS + WordPress Coding Standards + PHPCompatibilityWP 3 (PHPCompatibility 10, `testVersion` 8.0-) | Style, naming, escaping, sanitising, nonces, prefixes, deprecated APIs, syntax newer than 8.0. | fast | `make lint` |
-| Static analysis | PHPStan 2 level 8 + phpstan-wordpress 2, `phpVersion` 8.0, **no baseline** | Types, dead code, undefined methods. | fast | `make stan` |
+| Coding style | PHPCS + WordPress Coding Standards + PHPCompatibilityWP 3 (PHPCompatibility 10, `testVersion` 8.3-) | Style, naming, escaping, sanitising, nonces, prefixes, deprecated APIs, syntax newer than 8.3. | fast | `make lint` |
+| Static analysis | PHPStan 2 level 8 + phpstan-wordpress 2, `phpVersion` 8.3, **no baseline** | Types, dead code, undefined methods. | fast | `make stan` |
 | Taint analysis | Psalm 6 + psalm-plugin-wordpress (taint only), on PHP 8.5 | Request data reaching `echo`, SQL, `header()`, files without an escaper. | fast | `make psalm` |
 | i18n | `wp i18n make-pot` on the shipped tree; `msgfmt`/`msgcmp` | Missing translator comments, dynamic domains, concatenated strings; an incomplete, fuzzy or stale locale. | fast | `make i18n`, `make i18n-check` |
 | Review rules | the `wordpress-plugin` kind's rules (DiluxOne/.github) | What the wordpress.org reviewers send back: escaping suppressed, a nonce checked elsewhere, a suppression not listed with its reason in [`.github/review-suppressions.yml`](../.github/review-suppressions.yml). | fast | — |
@@ -57,7 +57,7 @@ defines `ABSPATH` and `WPMUS_VERSION`.
 
 ```bash
 make test            # on the newest PHP
-make test-unit-min   # on PHP 8.0, from build/unit-min/vendor (PHPUnit, Brain Monkey and Mockery resolved for 8.0; Psalm 6 needs 8.1)
+make test-unit-min   # on PHP 8.3, from build/unit-min/vendor (PHPUnit, Brain Monkey and Mockery resolved for 8.3; the analysis tools left out)
 ```
 
 Name a test after the class it tests; keep `$_GET`, the database and real
@@ -201,8 +201,8 @@ started before it (no `make env`): on a fresh clone it installs the tools
 at the ref [`plugin-checks.yml`](../.github/workflows/plugin-checks.yml)
 calls, and runs, one after the other and stopping at the first failure:
 
-1. PHPCS, PHPStan, Psalm, the unit suite on PHP 8.5 and on PHP 8.0;
-2. `php -l` on every shipped PHP file, on PHP 8.0 to 8.5 (`make syntax`);
+1. PHPCS, PHPStan, Psalm, the unit suite on PHP 8.5 and on PHP 8.3;
+2. `php -l` on every shipped PHP file, on PHP 8.3 to 8.5 (`make syntax`);
 3. the translations: in the form that merges, complete, the `.pot` up to date
    and extracted with no warning (`make i18n-form`, `i18n-check`, `i18n-pot`);
 4. `readme.txt` and the versions: the headers and the markers aligned, the

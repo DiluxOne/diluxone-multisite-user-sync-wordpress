@@ -130,7 +130,7 @@ A change that breaks one of these is a blocker, whatever else it fixes.
     `wpm-user-sync` domain and a translators comment on placeholders; input
     unslashed and sanitized; output escaped at the point of output; every
     `switch_to_blog()` paired with `restore_current_blog()` (in a `finally`
-    when the code between can throw); PHP 8.0 and WordPress 6.6 minimums.
+    when the code between can throw); PHP 8.3 and WordPress 6.6 minimums.
 
 ## What the review looks for first
 

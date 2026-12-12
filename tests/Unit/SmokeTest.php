@@ -18,8 +18,8 @@ final class SmokeTest extends TestCase {
 
 	public function test_php_version_satisfies_plugin_runtime_minimum(): void {
 		$this->assertTrue(
-			PHP_VERSION_ID >= 80000,
-			'wpm-user-sync requires PHP 8.0 or newer per its plugin header.'
+			PHP_VERSION_ID >= 80300,
+			'wpm-user-sync requires PHP 8.3 or newer per its plugin header.'
 		);
 	}
 

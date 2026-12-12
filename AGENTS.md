@@ -143,7 +143,7 @@ flow above.
    on its own: no `make env` before it. It installs what it needs and runs
    every check the pull request and the merge queue run, one after the
    other, stopping at the first failure: the fast gates, the unit tests on
-   PHP 8.5 and 8.0, PHP syntax on 8.0 to 8.5, the translations in the form
+   PHP 8.5 and 8.3, PHP syntax on 8.3 to 8.5, the translations in the form
    that merges, `readme.txt` and the versions with the changelog fragments,
    Plugin Check, the review rules, the design-system lint, the docs check,
    then the integration suite, the end-to-end suite and the single-site
@@ -188,7 +188,7 @@ never do, in a change:
   `X.Y.Z` publishes the plugin to every network that has it and is permanent.
 - **Never** bump the version markers.
 - **Never** commit secrets: no `.env*`, no SVN password, no real person's data.
-- **PHP 8.0 and WordPress 6.6** are the minimums; the runtime has no Composer
+- **PHP 8.3 and WordPress 6.6** are the minimums; the runtime has no Composer
   dependencies and `vendor/` never ships.
 - **Never rename** the slug, the text domain, a `wpmus_` option, meta key,
   hook or filter, a page slug, or a legacy function: networks in production

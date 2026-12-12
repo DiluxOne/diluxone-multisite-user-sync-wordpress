@@ -84,7 +84,7 @@ npx wp-env run cli wp cron event run wpmus_process_sync_queue       # move a que
 | `make stan` | PHPStan level 8, no baseline. |
 | `make psalm` | Psalm taint analysis. |
 | `make test` / `make test-unit` | The unit suite (no WordPress). |
-| `make test-unit-min` | The unit suite on PHP 8.0, the minimum, from a `vendor/` resolved for it in `build/unit-min/` (the analysis tools left out, as CI's unit jobs do). |
+| `make test-unit-min` | The unit suite on PHP 8.3, the minimum, from a `vendor/` resolved for it in `build/unit-min/` (the analysis tools left out, as CI's unit jobs do). |
 | `make test-integration` | The integration suite on the tests network. |
 | `make test-e2e` | Playwright on the dev network, then the single-site check. |
 | `make test-e2e-single` | Only the single-site check. |
@@ -96,7 +96,7 @@ npx wp-env run cli wp cron event run wpmus_process_sync_queue       # move a que
 | `make check` | The fast gates: lint, stan, psalm, unit tests. |
 | `make i18n` / `make i18n-update` / `make i18n-mo` / `make i18n-check` | Refresh the `.pot`; merge it into every `.po` (both in the form that merges); compile the `.mo` (never committed); fail on an incomplete, fuzzy, stale or malformed locale. |
 | `make i18n-form` / `make i18n-pot` | The catalogues in the form that merges, no `.mo` committed; the strings of the dist extracted with no warning and equal to the committed `.pot`. |
-| `make syntax` | `php -l` on every shipped PHP file, on PHP 8.0 to 8.5. |
+| `make syntax` | `php -l` on every shipped PHP file, on PHP 8.3 to 8.5. |
 | `make readme-check` / `make changelog-check` / `make markers-check` | CI's readme job: the headers and the version markers aligned; the changelog fragments, and `readme.txt`'s changelog untouched by hand (against `BASE_REF`, `origin/main`); the markers against what was released (needs `gh`). |
 | `make review-rules` / `make design-lint` | The kind's review rules on the dist; the CSS the branch changes against the design system. |
 | `make docs-check` | Relative links in the Markdown resolve; no retired product name is back. |

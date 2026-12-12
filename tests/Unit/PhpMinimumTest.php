@@ -61,6 +61,32 @@ final class PhpMinimumTest extends TestCase {
 		$this->assertStringContainsString( 'PHP 8.3', $lines[0] );
 	}
 
+	public function test_smoke_test_checks_the_php_8_3_floor(): void {
+		$this->assertStringContainsString( 'PHP_VERSION_ID >= 80300', $this->read( 'tests/Unit/SmokeTest.php' ) );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function current_docs(): array {
+		return array(
+			'AGENTS.md'                    => array( 'AGENTS.md' ),
+			'CONTRIBUTING.md'              => array( 'CONTRIBUTING.md' ),
+			'docs/architecture.md'         => array( 'docs/architecture.md' ),
+			'docs/development.md'          => array( 'docs/development.md' ),
+			'docs/testing-and-quality.md'  => array( 'docs/testing-and-quality.md' ),
+		);
+	}
+
+	/**
+	 * @dataProvider current_docs
+	 */
+	public function test_doc_names_php_8_3_as_the_minimum( string $doc ): void {
+		$text = $this->read( $doc );
+		$this->assertStringContainsString( '8.3', $text );
+		$this->assertDoesNotMatchRegularExpression( '/PHP 8\.[0-2]\b|on PHP 8\.[0-2] to|`testVersion` 8\.[0-2]-|`phpVersion` 8\.[0-2]\b/', $text );
+	}
+
 	public function test_composer_resolves_for_php_8_3(): void {
 		$composer = json_decode( $this->read( 'composer.json' ), true );
 		$this->assertIsArray( $composer );
