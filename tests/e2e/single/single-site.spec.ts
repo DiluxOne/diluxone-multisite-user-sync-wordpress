@@ -17,6 +17,16 @@ const SLUG = 'wpm-user-sync';
 
 const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'tests-cli' });
 
+/** A command's output, also when it exits with an error (then its stdout and stderr). */
+function outputOf(run: () => string): string {
+	try {
+		return run();
+	} catch (error) {
+		const failed = error as { stdout?: string; stderr?: string };
+		return `${failed.stdout ?? ''}\n${failed.stderr ?? ''}`;
+	}
+}
+
 async function signInAsAdmin(page: Page): Promise<void> {
 	await page.goto('/wp-login.php');
 	await signIn(page, ADMIN_USER, ADMIN_PASS, /wp-admin/);
@@ -76,4 +86,25 @@ test('while it was active it hooked nothing: no menu, no option, and a new user 
 	await expect(page.locator('#toplevel_page_wpmus-sitehome')).toHaveCount(0);
 	await expect(page.locator('.wp-die-message')).toContainText('requires WordPress Multisite');
 	expect(cli(['plugin', 'status', SLUG])).toContain('Inactive');
+});
+
+test('a WP-CLI command that fires admin_init leaves it active and finishes', () => {
+	// A command is not an administrator looking at a screen: Plugin Check and
+	// `wp eval` fire admin_init, and the requirements check must not end them.
+	cli(['plugin', 'activate', SLUG]);
+
+	// What the command printed, also when it stopped: the check would end it with wp_die().
+	const after = outputOf(() =>
+		cli([
+			'eval',
+			`do_action( 'admin_init' );
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			echo 'finished:' . ( is_plugin_active( '${SLUG}/${SLUG}.php' ) ? 'active' : 'inactive' );`,
+		])
+	);
+	expect(after).not.toContain('requires WordPress Multisite');
+	expect(after).toContain('finished:active');
+	expect(cli(['plugin', 'status', SLUG])).toContain('Active');
+
+	cli(['plugin', 'deactivate', SLUG]);
 });
