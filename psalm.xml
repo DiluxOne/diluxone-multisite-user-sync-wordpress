@@ -108,5 +108,13 @@
         <RiskyTruthyFalsyComparison errorLevel="suppress" />
         <LoopInvalidation errorLevel="suppress" />
         <ReferenceConstraintViolation errorLevel="suppress" />
+        <!--
+          HookInvalidArgs is a false positive of the hook stubs of
+          https://github.com/humanmade/psalm-plugin-wordpress: with Psalm 7
+          they flag add_action() of a hook WordPress fires with no arguments
+          (the callback takes none, as WordPress passes none). It is not a
+          taint issue; no Tainted* issue is ever suppressed here.
+        -->
+        <PluginIssue name="HookInvalidArgs" errorLevel="suppress" />
     </issueHandlers>
 </psalm>
