@@ -178,7 +178,10 @@ or the extraction warns.
 
 `make plugin-check` builds the dist and runs wordpress.org's Plugin Check on
 it in its own wp-env (8900/8901). `wp plugin check` exits 0 whatever it
-finds, so the target reads the table and fails on any ERROR row.
+finds, so the target reads the table and fails on any ERROR row. It
+activates the plugin first, as wordpress.org's reviewers run it, and fails
+when the plugin is no longer active afterwards: on that single site the
+requirements check must leave a WP-CLI command alone.
 
 One warning stays by design: `trademarked_term` on the slug `wpm-user-sync`
 ("wp"). The slug is permanent since the plugin is published, which is why

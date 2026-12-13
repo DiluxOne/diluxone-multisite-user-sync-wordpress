@@ -29,7 +29,7 @@ one on or off takes effect at once. The three toggles are the only settings.
 | --- | --- |
 | `wpm-user-sync.php` | Headers, `WPMUS_VERSION`, the autoloader, `new Plugin( __FILE__ )->register()`. |
 | `src/Plugin.php` | Builds the object graph and hooks everything. Outside a network it hooks the requirements check only. |
-| `src/RequirementsChecker.php` | On `admin_init`: not a network, or WordPress older than *Requires at least* → deactivate and explain (`wp_die`). |
+| `src/RequirementsChecker.php` | On `admin_init`: not a network, or WordPress older than *Requires at least* → deactivate and explain (`wp_die`). A WP-CLI command (Plugin Check, `wp eval`) is left alone: the plugin stays active and the command finishes. |
 | `src/Config.php` | The three toggles (`wpmus_newSiteSync`, `wpmus_newUserSync`, `wpmus_setUserRoleSync`, stored `'yes'` or `''`) and plugin metadata. |
 | `src/Sync/SyncEngine.php` | Every membership write. Triggers and actions become a `SyncJob`; small ones run at once, big ones are queued. |
 | `src/Sync/WriteGroups.php` | Commits a cron run's writes in transactions of about a second. |

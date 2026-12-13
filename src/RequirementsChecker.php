@@ -6,7 +6,10 @@
  * and refuses to run anywhere else.
  *
  * Hooked on `admin_init` so the deactivation runs in an admin request
- * and the user sees the `wp_die()` notice with an explanation.
+ * and the user sees the `wp_die()` notice with an explanation. A WP-CLI
+ * command is not an administrator looking at a screen: when one fires
+ * `admin_init` (Plugin Check does, and so can `wp eval`), the check
+ * leaves the plugin active and lets the command finish.
  *
  * @package WPMUS
  */
@@ -39,10 +42,14 @@ final class RequirementsChecker {
 	/**
 	 * Hooked on `admin_init` from {@see \WPMUS\Plugin}. Walks the
 	 * two checks (WP version, multisite) and `wp_die`s with the
-	 * matching message when one fails.
+	 * matching message when one fails. Does nothing under WP-CLI.
 	 */
 	public function check(): void {
 		global $wp_version;
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return;
+		}
 
 		$plugin_basename = $this->config->plugin_basename();
 		$plugin_data     = $this->config->plugin_data();
