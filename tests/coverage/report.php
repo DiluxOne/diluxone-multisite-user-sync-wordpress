@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-use SebastianBergmann\CodeCoverage\StaticAnalysis\ParsingFileAnalyser;
+use SebastianBergmann\CodeCoverage\StaticAnalysis\ParsingSourceAnalyser;
 
 $root = dirname( __DIR__, 2 );
 require $root . '/vendor/autoload.php';
@@ -32,7 +32,7 @@ $layers    = array( 'unit', 'integration', 'e2e' );
 
 // Executable lines, from the static analysis PHPUnit uses (which honours
 // `@codeCoverageIgnore`): each line with the statement it belongs to.
-$analyser   = new ParsingFileAnalyser( true, false );
+$analyser   = new ParsingSourceAnalyser();
 $executable = array();
 $statement  = array();
 $files      = array_merge(
@@ -42,7 +42,8 @@ $files      = array_merge(
 foreach ( $files as $file ) {
 	$file     = (string) $file;
 	$relative = substr( $file, strlen( $root ) + 1 );
-	$map      = array_diff_key( $analyser->executableLinesIn( $file ), array_flip( $analyser->ignoredLinesFor( $file ) ) );
+	$analysis = $analyser->analyse( $file, (string) file_get_contents( $file ), true, false );
+	$map      = array_diff_key( $analysis->executableLines(), array_flip( $analysis->ignoredLines() ) );
 	if ( $map ) {
 		$executable[ $relative ] = array_keys( $map );
 		$statement[ $relative ]  = $map;

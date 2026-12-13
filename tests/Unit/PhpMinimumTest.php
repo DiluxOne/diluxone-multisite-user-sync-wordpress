@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PhpMinimumTest extends TestCase {
@@ -86,9 +87,7 @@ final class PhpMinimumTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider current_docs
-	 */
+	#[DataProvider( 'current_docs' )]
 	public function test_doc_names_php_8_3_as_the_minimum( string $doc ): void {
 		$text = $this->read( $doc );
 		$this->assertStringContainsString( '8.3', $text );

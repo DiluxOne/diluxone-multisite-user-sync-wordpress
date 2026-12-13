@@ -26,7 +26,8 @@ abstract class TestCase extends PHPUnitTestCase {
 	// that calls Mockery::close() AND counts every Mockery expectation
 	// as a PHPUnit assertion. Without this, tests that use only Mockery
 	// `shouldReceive(...)` get flagged as risky by
-	// `beStrictAboutTestsThatDoNotTestAnything`.
+	// `beStrictAboutTestsThatDoNotTestAnything` (on by default since
+	// PHPUnit 10), which `failOnRisky` turns into a failure.
 	use MockeryPHPUnitIntegration;
 
 	protected function setUp(): void {

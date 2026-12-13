@@ -11,10 +11,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use WPMUS\Config;
 use WPMUS\Plugin;
-use WPMUS\RequirementsChecker;
 use WPMUS\Repositories\UserRepository;
+use WPMUS\RequirementsChecker;
 use WPMUS\Sync\JobQueue;
 
 final class PluginWiringIntegrationTest extends IntegrationTestCase {
@@ -67,7 +68,7 @@ final class PluginWiringIntegrationTest extends IntegrationTestCase {
 	/**
 	 * @return array<string, array{0: string, 1: string, 2: int}>
 	 */
-	public function hooks(): array {
+	public static function hooks(): array {
 		return array(
 			'requirements'      => array( 'admin_init', 'check', 10 ),
 			'init'              => array( 'init', 'on_init', 10 ),
@@ -91,9 +92,7 @@ final class PluginWiringIntegrationTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider hooks
-	 */
+	#[DataProvider( 'hooks' )]
 	public function test_on_a_network_the_plugin_hooks_each_callback( string $hook, string $method, int $priority ): void {
 		$found = false;
 		foreach ( $GLOBALS['wp_filter'][ $hook ]->callbacks[ $priority ] ?? array() as $callback ) {
@@ -104,6 +103,39 @@ final class PluginWiringIntegrationTest extends IntegrationTestCase {
 		}
 
 		$this->assertTrue( $found, "WPMUS hooks {$method} on {$hook} at {$priority}." );
+	}
+
+	/**
+	 * The boot runs in the suite's bootstrap, which PHPUnit 10 and later
+	 * leave out of coverage: building and registering a plugin inside the
+	 * test, on an empty hook table, measures that wiring too. The booted
+	 * hooks and singleton are put back afterwards.
+	 */
+	public function test_a_plugin_built_on_a_network_wires_every_hook_of_the_boot(): void {
+		$booted   = Plugin::instance();
+		$instance = new \ReflectionProperty( Plugin::class, 'instance' );
+		$saved    = array_map( static fn ( \WP_Hook $hook ): \WP_Hook => clone $hook, $GLOBALS['wp_filter'] );
+
+		$GLOBALS['wp_filter'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored below.
+		try {
+			$plugin = new Plugin( dirname( __DIR__, 2 ) . '/wpm-user-sync.php' );
+			$plugin->register();
+			$wired = $GLOBALS['wp_filter'];
+		} finally {
+			$GLOBALS['wp_filter'] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$instance->setValue( null, $booted );
+		}
+
+		$this->assertSame( $booted, Plugin::instance(), 'The booted plugin is the singleton again.' );
+		foreach ( self::hooks() as $name => list( $hook, $method, $priority ) ) {
+			$found = false;
+			foreach ( $wired[ $hook ]->callbacks[ $priority ] ?? array() as $callback ) {
+				$function = $callback['function'];
+				$found    = $found || ( is_array( $function ) && is_object( $function[0] ) && str_starts_with( get_class( $function[0] ), 'WPMUS\\' ) && $method === $function[1] );
+			}
+			$this->assertTrue( $found, "A new plugin hooks {$method} on {$hook} at {$priority} ({$name})." );
+		}
+		$this->assertArrayHasKey( 'activate_' . plugin_basename( dirname( __DIR__, 2 ) . '/wpm-user-sync.php' ), $wired, 'The activation hook is registered.' );
 	}
 
 	public function test_on_init_the_stylesheet_is_hooked_for_the_admin(): void {

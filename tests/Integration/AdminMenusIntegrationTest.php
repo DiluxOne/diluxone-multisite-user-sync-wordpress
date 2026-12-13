@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use WPMUS\Admin\NetworkHomePage;
 use WPMUS\Admin\NetworkMenu;
 use WPMUS\Admin\NetworkSyncActionsPage;
@@ -173,7 +174,7 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 	/**
 	 * @return array<string, array{0: string, 1: string, 2: string}>
 	 */
-	public function home_tabs(): array {
+	public static function home_tabs(): array {
 		return array(
 			'no tab'      => array( '', 'welcome', 'Welcome to DiluxOne Multisite User Sync' ),
 			'welcome'     => array( 'welcome', 'welcome', 'Welcome to DiluxOne Multisite User Sync' ),
@@ -183,9 +184,7 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider home_tabs
-	 */
+	#[DataProvider( 'home_tabs' )]
 	public function test_the_network_home_opens_the_requested_tab( string $requested, string $active, string $heading ): void {
 		if ( '' !== $requested ) {
 			$_GET['tab'] = $requested;
@@ -212,8 +211,19 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * @dataProvider home_tabs
+	 * The home tabs without the network home's heading: PHPUnit 12 warns
+	 * when a data set has more arguments than the test takes.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
 	 */
+	public static function site_home_tabs(): array {
+		return array_map(
+			static fn ( array $set ): array => array_slice( $set, 0, 2 ),
+			self::home_tabs()
+		);
+	}
+
+	#[DataProvider( 'site_home_tabs' )]
 	public function test_the_site_home_opens_the_requested_tab( string $requested, string $active ): void {
 		if ( '' !== $requested ) {
 			$_GET['tab'] = $requested;
@@ -248,7 +258,7 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 	/**
 	 * @return array<string, array{0: string, 1: string, 2: string}>
 	 */
-	public function notices(): array {
+	public static function notices(): array {
 		return array(
 			'options saved'  => array( 'updated', 'updated', "Settings updated. You&#039;re the best!" ),
 			'sync done'      => array( 'synced', 'updated', "Sync done. You&#039;re a champion!" ),
@@ -257,9 +267,7 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider notices
-	 */
+	#[DataProvider( 'notices' )]
 	public function test_each_action_is_followed_by_its_notice( string $flag, string $css_class, string $message ): void {
 		$_GET['page'] = 'wpmus-networksyncactions';
 		$_GET[ $flag ] = 'true';

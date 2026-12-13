@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Tests\TestCase;
 use WPMUS\Config;
 use WPMUS\Plugin;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState( false )]
 final class LegacyDeprecatedTest extends TestCase {
 
 	protected function setUp(): void {

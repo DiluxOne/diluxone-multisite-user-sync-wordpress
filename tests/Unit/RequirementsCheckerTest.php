@@ -13,6 +13,8 @@ namespace Tests\Unit;
 
 use Brain\Monkey\Functions;
 use Mockery;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use RuntimeException;
 use Tests\Stubs\AdminIncludes;
 use Tests\TestCase;
@@ -86,10 +88,9 @@ final class RequirementsCheckerTest extends TestCase {
 	 * A WP-CLI command is not an administrator looking at a screen: Plugin
 	 * Check, `wp eval` or any command that fires `admin_init` on a site that
 	 * is not a network leaves the plugin active and does not end the command.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_a_wp_cli_command_on_a_single_site_leaves_the_plugin_active(): void {
 		define( 'WP_CLI', true );
 		Functions\when( 'is_plugin_active' )->justReturn( true );
@@ -199,10 +200,8 @@ final class RequirementsCheckerTest extends TestCase {
 		$this->checker()->check();
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_the_admin_plugin_api_is_loaded_when_it_is_missing(): void {
 		AdminIncludes::install();
 		$this->assertFalse( function_exists( 'is_plugin_active' ) );

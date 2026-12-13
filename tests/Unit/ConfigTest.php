@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\Stubs\AdminIncludes;
 use Tests\TestCase;
 use WPMUS\Config;
@@ -141,10 +143,8 @@ final class ConfigTest extends TestCase {
 		$this->assertSame( '', $this->make_config()->required_wp_version() );
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_plugin_data_loads_the_admin_plugin_api_when_it_is_missing(): void {
 		AdminIncludes::install();
 		$this->assertFalse( function_exists( 'get_plugin_data' ) );

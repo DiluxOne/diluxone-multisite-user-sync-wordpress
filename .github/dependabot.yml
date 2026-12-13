@@ -81,6 +81,12 @@ updates:
         dependency-type: "development"
         patterns:
           - "*"
+    # PHPUnit 13 needs PHP 8.4, and the plugin's minimum (and
+    # config.platform.php in composer.json) is PHP 8.3: it cannot resolve
+    # until the minimum is raised, so Dependabot stays on PHPUnit 12.
+    ignore:
+      - dependency-name: "phpunit/phpunit"
+        versions: [">=13"]
     labels:
       - "dependencies"
       - "composer"
