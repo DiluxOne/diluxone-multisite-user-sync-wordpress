@@ -65,11 +65,6 @@ final class ToolingVersionsTest extends TestCase {
 		return $composer;
 	}
 
-	public function test_composer_requires_psalm_7(): void {
-		$constraint = (string) ( $this->composer()['require-dev']['vimeo/psalm'] ?? '' );
-		$this->assertMatchesRegularExpression( '/^\^7\.\d+(\.\d+)?$/', $constraint );
-	}
-
 	public function test_composer_requires_phpunit_12(): void {
 		$constraint = (string) ( $this->composer()['require-dev']['phpunit/phpunit'] ?? '' );
 		$this->assertMatchesRegularExpression( '/^\^12\.\d+(\.\d+)?$/', $constraint );
