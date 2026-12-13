@@ -223,16 +223,16 @@ test: test-unit ## Run the unit-test suite (default — fast, no WP needed).
 test-unit: ## Run only the unit-test suite (no WordPress runtime).
 	$(VENDOR) ./vendor/bin/phpunit --testsuite unit
 
-# The oldest PHP the plugin supports (Requires PHP: 8.0). `make test-unit`
+# The oldest PHP the plugin supports (Requires PHP: 8.3). `make test-unit`
 # runs on the composer image's PHP, which is the newest; CI runs every version
 # in between. vendor/ is resolved for the newest PHP and holds the analysis
-# tools (Psalm 6 needs PHP 8.1), so this lane does what CI's unit jobs do
+# tools (which may need a newer PHP), so this lane does what CI's unit jobs do
 # (DiluxOne/.github#85): it takes the analysis-only packages (the pack's
 # `php.analysis-only`) out of a copy of composer.json, resolves the rest for
 # the minimum PHP in build/unit-min/ and mounts that vendor/ over the
 # checkout's.
-MIN_PHP       ?= 8.0
-MIN_PHP_PATCH ?= 8.0.30
+MIN_PHP       ?= 8.3
+MIN_PHP_PATCH ?= 8.3.37
 UNIT_MIN_DIR  := build/unit-min
 ANALYSIS_ONLY := vimeo/psalm humanmade/psalm-plugin-wordpress phpstan/phpstan phpstan/extension-installer szepeviktor/phpstan-wordpress
 UNIT_MIN_RUN  := docker run --rm -u $(DOCKER_USER) -v $(CURDIR):/app -w /app/$(UNIT_MIN_DIR)
@@ -245,7 +245,7 @@ unit-min-vendor: ## Resolve the unit suite's packages for the minimum PHP, in bu
 	$(UNIT_MIN_RUN) $(COMPOSER_IMAGE) composer update --no-interaction --prefer-dist --no-progress --no-plugins
 
 .PHONY: test-unit-min
-test-unit-min: unit-min-vendor ## Unit suite on the oldest PHP the plugin supports (8.0).
+test-unit-min: unit-min-vendor ## Unit suite on the oldest PHP the plugin supports (8.3).
 	$(DOCKER_RUN) -v "$(CURDIR)/$(UNIT_MIN_DIR)/vendor:/app/vendor" php:$(MIN_PHP)-cli ./vendor/bin/phpunit --testsuite unit
 
 # Both wp-env sites are networks (.wp-env.json, "multisite": true): the tests
@@ -479,7 +479,7 @@ review-local: central ## The pull request's review before it exists: conventions
 # `php -l` on every PHP file that ships, on every PHP from the plugin's
 # Requires PHP to the tools' (the pack's `settings.php`, scripts/php-versions.py).
 .PHONY: syntax
-syntax: central dist ## php -l on every shipped PHP file, on every supported PHP (8.0 to the tools' 8.5).
+syntax: central dist ## php -l on every shipped PHP file, on every supported PHP (8.3 to the tools' 8.5).
 	@versions=$$(SETTINGS="$$(python3 -c 'import json, sys; sys.path.insert(0, sys.argv[1]); import policy; print(json.dumps(policy.load_yaml(policy.pack_path(sys.argv[2]))["settings"]))' "$(CENTRAL)/scripts" "$(KIND)")" \
 	  MAIN=$(SLUG).php README=readme.txt python3 "$(CENTRAL)/scripts/php-versions.py" | sed -n 's/^versions=//p' | tr -d '[]"' | tr ',' ' '); \
 	  [ -n "$$versions" ] || { echo "✖ php-versions.py gave no PHP versions"; exit 1; }; \

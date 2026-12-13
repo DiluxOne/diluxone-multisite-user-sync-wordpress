@@ -23,9 +23,9 @@ parameters:
       - node_modules/*
       - .wordpress-org/*
 
-  # The plugin's runtime minimum is PHP 8.0 (see Requires PHP in
-  # wpm-user-sync.php), so anything newer than 8.0 surfaces here.
-  phpVersion: 80000
+  # The plugin's runtime minimum is PHP 8.3 (see Requires PHP in
+  # wpm-user-sync.php), so anything newer than 8.3 surfaces here.
+  phpVersion: 80300
 
   # The constants wpm-user-sync.php defines at runtime.
   bootstrapFiles:

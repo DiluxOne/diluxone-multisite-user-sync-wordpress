@@ -42,7 +42,7 @@ not is in [`docs/roadmap.md`](docs/roadmap.md).
 
 On a pull request, besides the organisation's pipeline, CI runs the plugin's
 own checks ([`plugin-checks.yml`](.github/workflows/plugin-checks.yml)):
-syntax and unit tests on PHP 8.0 to 8.5, PHPCS with the WordPress Coding
+syntax and unit tests on PHP 8.3 to 8.5, PHPCS with the WordPress Coding
 Standards, PHPStan level 8, Psalm taint analysis, the review rules of a
 WordPress plugin (every suppression listed with its reason in
 [`.github/review-suppressions.yml`](.github/review-suppressions.yml)), i18n
@@ -53,7 +53,7 @@ wp-env network. The Claude review is guided by
 
 ## Coding rules the linters cannot express
 
-- **PHP 8.0 and WordPress 6.6** are the minimums; the plugin needs Multisite.
+- **PHP 8.3 and WordPress 6.6** are the minimums; the plugin needs Multisite.
 - **No Composer dependencies at runtime.** `vendor/` never ships.
 - **Every membership write goes through the sync engine**, with its guards:
   live sites of this network only, never a super admin, the destination's
