@@ -151,6 +151,42 @@ final class ToolingVersionsTest extends TestCase {
 		$this->assertStringNotContainsString( '--cache-result-file', $makefile );
 	}
 
+	public function test_no_doc_or_config_names_phpunit_9_or_psalm_6(): void {
+		$files = array(
+			'docs/testing-and-quality.md',
+			'AGENTS.md',
+			'CONTRIBUTING.md',
+			'docs/development.md',
+			'phpunit.xml.dist',
+			'phpunit-integration.xml',
+			'phpunit-load.xml',
+		);
+		foreach ( $files as $file ) {
+			$text = $this->read( $file );
+			$this->assertDoesNotMatchRegularExpression( '/PHPUnit 9\b/', $text, $file . ' names PHPUnit 9.' );
+			$this->assertDoesNotMatchRegularExpression( '/\b9\.6\b/', $text, $file . ' names 9.6.' );
+			$this->assertDoesNotMatchRegularExpression( '/Psalm 6\b/', $text, $file . ' names Psalm 6.' );
+		}
+		$doc = $this->read( 'docs/testing-and-quality.md' );
+		$this->assertStringContainsString( 'PHPUnit 12', $doc );
+		$this->assertStringContainsString( 'Psalm 7', $doc );
+	}
+
+	public function test_dependabot_ignores_phpunit_13(): void {
+		$yaml = $this->read( '.github/dependabot.yml' );
+		$pos  = strpos( $yaml, 'package-ecosystem: "composer"' );
+		$this->assertNotFalse( $pos, 'dependabot.yml has a composer entry.' );
+		$entry = substr( $yaml, $pos );
+		$next  = strpos( $entry, 'package-ecosystem:', 1 );
+		if ( false !== $next ) {
+			$entry = substr( $entry, 0, $next );
+		}
+		$this->assertMatchesRegularExpression(
+			'/^\s+ignore:\s*\n\s+- dependency-name: "phpunit\/phpunit"\s*\n\s+versions: \[">=13"\]/m',
+			$entry
+		);
+	}
+
 	public function test_psalm_suppresses_no_taint_issue(): void {
 		$doc      = $this->xml( 'psalm.xml' );
 		$handlers = $doc->getElementsByTagName( 'issueHandlers' )->item( 0 );
