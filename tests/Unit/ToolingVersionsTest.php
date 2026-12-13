@@ -126,6 +126,31 @@ final class ToolingVersionsTest extends TestCase {
 		}
 	}
 
+	public function test_unit_and_integration_configs_cover_the_plugins_code(): void {
+		foreach ( array( 'phpunit.xml.dist', 'phpunit-integration.xml' ) as $config ) {
+			$xpath = new \DOMXPath( $this->xml( $config ) );
+			$this->assertSame( 0, $xpath->query( '/phpunit/coverage' )->length, $config . ' has no PHPUnit 9 <coverage>.' );
+			$files = array();
+			foreach ( $xpath->query( '/phpunit/source/include/file' ) as $node ) {
+				$files[] = trim( $node->textContent );
+			}
+			$dirs = array();
+			foreach ( $xpath->query( '/phpunit/source/include/directory' ) as $node ) {
+				$dirs[] = trim( $node->textContent );
+			}
+			sort( $files );
+			$this->assertSame( array( 'legacy-deprecated.php', 'uninstall.php', 'wpm-user-sync.php' ), $files, $config . ' covers the three root files.' );
+			$this->assertSame( array( 'src' ), $dirs, $config . ' covers src.' );
+		}
+	}
+
+	public function test_makefile_keeps_the_coverage_floors_and_phpunit_12_flags(): void {
+		$makefile = $this->read( 'Makefile' );
+		$this->assertMatchesRegularExpression( '/^COVERAGE_MIN\s*\?= 100\s*$/m', $makefile );
+		$this->assertMatchesRegularExpression( '/^COVERAGE_LAYER_MIN\s*\?= 90\s*$/m', $makefile );
+		$this->assertStringNotContainsString( '--cache-result-file', $makefile );
+	}
+
 	public function test_psalm_suppresses_no_taint_issue(): void {
 		$doc      = $this->xml( 'psalm.xml' );
 		$handlers = $doc->getElementsByTagName( 'issueHandlers' )->item( 0 );

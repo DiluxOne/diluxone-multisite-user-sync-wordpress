@@ -425,12 +425,12 @@ coverage: ## Line coverage of every layer and all together; fails below COVERAGE
 .PHONY: coverage-unit
 coverage-unit: ## Unit suite with line coverage (needs `make env` with Xdebug: see `coverage`).
 	@mkdir -p build/coverage && rm -f build/coverage/unit.cov
-	$(TESTS_CLI) env XDEBUG_MODE=coverage ./vendor/bin/phpunit --testsuite unit --cache-result-file=/tmp/wpmus-unit.cache --coverage-php build/coverage/unit.cov
+	$(TESTS_CLI) env XDEBUG_MODE=coverage ./vendor/bin/phpunit --testsuite unit --cache-directory /tmp/wpmus-unit.cache --coverage-php build/coverage/unit.cov
 
 .PHONY: coverage-integration
 coverage-integration: ## Integration suite with line coverage.
 	@mkdir -p build/coverage && rm -f build/coverage/integration.cov
-	$(TESTS_CLI) env XDEBUG_MODE=coverage ./vendor/bin/phpunit -c phpunit-integration.xml --coverage-filter src --coverage-filter wpm-user-sync.php --coverage-filter uninstall.php --coverage-filter legacy-deprecated.php --coverage-php build/coverage/integration.cov
+	$(TESTS_CLI) env XDEBUG_MODE=coverage ./vendor/bin/phpunit -c phpunit-integration.xml --coverage-php build/coverage/integration.cov
 
 .PHONY: coverage-e2e
 coverage-e2e: ## End-to-end network suite with line coverage, recorded per request.
