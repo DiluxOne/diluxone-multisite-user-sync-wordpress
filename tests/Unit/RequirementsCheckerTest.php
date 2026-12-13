@@ -70,6 +70,8 @@ final class RequirementsCheckerTest extends TestCase {
 	}
 
 	public function test_a_single_site_deactivates_the_plugin_and_says_it_needs_a_network(): void {
+		// An administrator's admin request, not a WP-CLI command (which is left alone).
+		$this->assertFalse( defined( 'WP_CLI' ) && WP_CLI, 'This request is not a WP-CLI command.' );
 		Functions\when( 'is_plugin_active' )->justReturn( true );
 		Functions\when( 'is_multisite' )->justReturn( false );
 		Functions\expect( 'deactivate_plugins' )->once()->with( 'wpm-user-sync/wpm-user-sync.php' );
@@ -78,6 +80,37 @@ final class RequirementsCheckerTest extends TestCase {
 		$this->expectExceptionMessage( 'requires WordPress Multisite, and has been deactivated' );
 
 		$this->checker()->check();
+	}
+
+	/**
+	 * A WP-CLI command is not an administrator looking at a screen: Plugin
+	 * Check, `wp eval` or any command that fires `admin_init` on a site that
+	 * is not a network leaves the plugin active and does not end the command.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_wp_cli_command_on_a_single_site_leaves_the_plugin_active(): void {
+		define( 'WP_CLI', true );
+		Functions\when( 'is_plugin_active' )->justReturn( true );
+		Functions\when( 'is_multisite' )->justReturn( false );
+		$deactivated = array();
+		$died        = array();
+		Functions\when( 'deactivate_plugins' )->alias(
+			static function ( $plugins ) use ( &$deactivated ): void {
+				$deactivated[] = $plugins;
+			}
+		);
+		Functions\when( 'wp_die' )->alias(
+			static function ( $message ) use ( &$died ): void {
+				$died[] = (string) $message;
+			}
+		);
+
+		$this->checker()->check();
+
+		$this->assertSame( array(), $deactivated, 'The plugin stays active.' );
+		$this->assertSame( array(), $died, 'The command is not ended with wp_die().' );
 	}
 
 	public function test_a_single_site_where_the_plugin_is_already_inactive_shows_nothing(): void {

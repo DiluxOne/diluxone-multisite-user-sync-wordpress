@@ -383,10 +383,15 @@ pcp-env: dist
 .PHONY: plugin-check
 plugin-check: pcp-env ## Run wordpress.org's Plugin Check on the built dist (an ERROR fails; warnings are listed).
 	@# `wp plugin check` exits 0 whatever it finds, so the verdict is read from
-	@# its table: any ERROR row fails the target.
+	@# its table: any ERROR row fails the target. The plugin is checked active,
+	@# as wordpress.org's reviewers run it, and must still be active after: on
+	@# this single site the requirements check must not end the command (#108).
+	@cd "$(PCP_DIR)" && npx @wordpress/env run cli wp plugin activate $(SLUG) >/dev/null
 	@cd "$(PCP_DIR)" && out="$$(npx @wordpress/env run cli wp plugin check $(SLUG) --format=table --severity=5 2>&1)"; status=$$?; \
 	  echo "$$out"; [ $$status -eq 0 ] || exit $$status; \
 	  if printf '%s\n' "$$out" | grep -qP '\tERROR\t'; then echo "✖ Plugin Check reported errors"; exit 1; fi; \
+	  npx @wordpress/env run cli wp plugin is-active $(SLUG) >/dev/null 2>&1 \
+	    || { echo "✖ Plugin Check left $(SLUG) inactive"; exit 1; }; \
 	  echo "✔ No Plugin Check errors."
 
 .PHONY: plugin-check-all
