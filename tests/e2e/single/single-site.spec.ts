@@ -17,14 +17,24 @@ const SLUG = 'wpm-user-sync';
 
 const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'tests-cli' });
 
-/** A command's output, also when it exits with an error (then its stdout and stderr). */
-function outputOf(run: () => string): string {
+/** How a command ended: whether it exited with 0, and what it printed (stdout and stderr when it failed). */
+interface Outcome {
+	ok: boolean;
+	out: string;
+}
+
+function attempt(run: () => string): Outcome {
 	try {
-		return run();
+		return { ok: true, out: run() };
 	} catch (error) {
 		const failed = error as { stdout?: string; stderr?: string };
-		return `${failed.stdout ?? ''}\n${failed.stderr ?? ''}`;
+		return { ok: false, out: `${failed.stdout ?? ''}\n${failed.stderr ?? ''}` };
 	}
+}
+
+/** A command's output, also when it exits with an error. */
+function outputOf(run: () => string): string {
+	return attempt(run).out;
 }
 
 async function signInAsAdmin(page: Page): Promise<void> {
@@ -35,8 +45,11 @@ async function signInAsAdmin(page: Page): Promise<void> {
 test.beforeAll(() => {
 	expect(cli(['eval', 'echo is_multisite() ? "network" : "single";'])).toBe('single');
 	// Wherever an earlier run left it: inactive, so the test activates it the way a person does.
-	cli(['plugin', 'deactivate', SLUG]);
-	cli(['option', 'delete', 'wpmus_newSiteSync', 'wpmus_newUserSync', 'wpmus_setUserRoleSync']);
+	// Neither command may end the file: with the plugin active, a requirements
+	// check that ends WP-CLI commands would end this one too, and that is for a
+	// test to say, with an assertion.
+	outputOf(() => cli(['plugin', 'deactivate', SLUG]));
+	outputOf(() => cli(['option', 'delete', 'wpmus_newSiteSync', 'wpmus_newUserSync', 'wpmus_setUserRoleSync']));
 });
 
 test('activating it explains that it needs a network, and deactivates it', async ({ page }) => {
@@ -91,31 +104,51 @@ test('while it was active it hooked nothing: no menu, no option, and a new user 
 test('a WP-CLI command that fires admin_init leaves it active and finishes', () => {
 	// A command is not an administrator looking at a screen: Plugin Check and
 	// `wp eval` fire admin_init, and the requirements check must not end them.
-	cli(['plugin', 'activate', SLUG]);
+	try {
+		const activated = attempt(() => cli(['plugin', 'activate', SLUG]));
+		expect(activated.out, 'activating it from WP-CLI is not ended').not.toContain('requires WordPress Multisite');
+		expect(activated.ok, `wp plugin activate exits with 0:\n${activated.out}`).toBe(true);
 
-	// What the command printed, also when it stopped: the check would end it with wp_die().
-	const after = outputOf(() =>
-		cli([
-			'eval',
-			`do_action( 'admin_init' );
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			echo 'finished:' . ( is_plugin_active( '${SLUG}/${SLUG}.php' ) ? 'active' : 'inactive' );`,
-		])
-	);
-	expect(after).not.toContain('requires WordPress Multisite');
-	expect(after).toContain('finished:active');
-	expect(cli(['plugin', 'status', SLUG])).toContain('Active');
+		const after = attempt(() =>
+			cli([
+				'eval',
+				`do_action( 'admin_init' );
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				echo 'finished:' . ( is_plugin_active( '${SLUG}/${SLUG}.php' ) ? 'active' : 'inactive' );`,
+			])
+		);
+		expect(after.out, 'the command is not ended by the requirements check').not.toContain('requires WordPress Multisite');
+		expect(after.ok, `wp eval exits with 0:\n${after.out}`).toBe(true);
+		expect(after.out).toContain('finished:active');
 
-	cli(['plugin', 'deactivate', SLUG]);
+		const status = attempt(() => cli(['plugin', 'status', SLUG]));
+		expect(status.ok, `wp plugin status exits with 0:\n${status.out}`).toBe(true);
+		expect(status.out).toMatch(/Status:\s*Active/);
+	} finally {
+		// Inactive again whatever happened above, for the next test.
+		outputOf(() => cli(['plugin', 'deactivate', SLUG]));
+	}
 });
 
 test('Plugin Check runs to the end with the plugin active', () => {
 	// What `make plugin-check` and the "WordPress Plugin Check" job run, on the
 	// Plugin Check environment's own site, where Plugin Check is installed.
 	const pcp = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'cli' });
-	pcp(['plugin', 'activate', SLUG]);
+	// wp-env activates the plugins it mounts; the site is left as it was found.
+	const wasActive = /Status:\s*Active/.test(outputOf(() => pcp(['plugin', 'status', SLUG])));
 
-	const out = outputOf(() => pcp(['plugin', 'check', SLUG, '--format=table', '--severity=5']));
-	expect(out).not.toContain('requires WordPress Multisite');
-	expect(pcp(['plugin', 'status', SLUG])).toContain('Active');
+	try {
+		const activated = attempt(() => pcp(['plugin', 'activate', SLUG]));
+		expect(activated.out).not.toContain('requires WordPress Multisite');
+		expect(activated.ok, `wp plugin activate exits with 0:\n${activated.out}`).toBe(true);
+
+		const checked = attempt(() => pcp(['plugin', 'check', SLUG, '--format=table', '--severity=5']));
+		expect(checked.out).not.toContain('requires WordPress Multisite');
+		expect(checked.ok, `wp plugin check exits with 0:\n${checked.out}`).toBe(true);
+		expect(outputOf(() => pcp(['plugin', 'status', SLUG]))).toMatch(/Status:\s*Active/);
+	} finally {
+		if (!wasActive) {
+			outputOf(() => pcp(['plugin', 'deactivate', SLUG]));
+		}
+	}
 });
