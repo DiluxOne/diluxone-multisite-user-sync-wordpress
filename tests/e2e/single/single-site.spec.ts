@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { wp } from '../support/cli';
-import { ADMIN_PASS, ADMIN_USER, SINGLE_ENV, SINGLE_URL } from '../support/env';
+import { ADMIN_PASS, ADMIN_USER, SINGLE_ENV } from '../support/env';
 import { signIn } from '../support/ui';
 
 /**
@@ -16,15 +16,12 @@ import { signIn } from '../support/ui';
 const SLUG = 'wpm-user-sync';
 
 /**
- * WP-CLI on the site the browser is on. `make test-e2e-single` points the
- * browser at the Plugin Check environment's tests site (WPMUS_SINGLE_URL),
- * whose WP-CLI is `tests-cli`; with no WPMUS_SINGLE_URL (the "Test first"
- * check's single site) the browser is on the dev site, whose WP-CLI is `cli`.
- * A command run on the other site would leave the browser's site as it was.
+ * WP-CLI on the site the browser is on: wp-env's tests site, whose WP-CLI is
+ * `tests-cli`, both under `make test-e2e-single` (the Plugin Check
+ * environment's tests site) and in the "Test first" check's single site. A
+ * command run on another site would leave the browser's site as it was.
  */
-const SITE_CLI = SINGLE_URL ? 'tests-cli' : 'cli';
-
-const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: SITE_CLI });
+const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'tests-cli' });
 
 /** How a command ended: whether it exited with 0, and what it printed (stdout and stderr when it failed). */
 interface Outcome {
