@@ -13,7 +13,7 @@
     "require-dev": {
         "brain/monkey": "^2.7",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-        "humanmade/psalm-plugin-wordpress": "^3.1",
+        "humanmade/psalm-plugin-wordpress": "^3.2",
         "mockery/mockery": "^1.6.15",
         "phpcompatibility/php-compatibility": "^10.0@alpha",
         "phpcompatibility/phpcompatibility-paragonie": "^2.0@alpha",
@@ -22,7 +22,7 @@
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^9.6.38",
         "szepeviktor/phpstan-wordpress": "^2.0",
-        "vimeo/psalm": "^6.14.2",
+        "vimeo/psalm": "^7.4",
         "wp-coding-standards/wpcs": "^3.4"
     },
     "autoload": {

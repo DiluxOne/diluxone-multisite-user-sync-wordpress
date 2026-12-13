@@ -109,6 +109,14 @@
         <LoopInvalidation errorLevel="suppress" />
         <ReferenceConstraintViolation errorLevel="suppress" />
         <!--
+          Psalm 7 reports these on WordPress's bootstrap guards and includes
+          (the ABSPATH check, ABSPATH . 'wp-admin/includes/plugin.php') and
+          on the plugin's own WP-Cron hook; none is a taint issue.
+        -->
+        <ParadoxicalCondition errorLevel="suppress" />
+        <MissingFile errorLevel="suppress" />
+        <PluginIssue name="HookNotFound" errorLevel="suppress" />
+        <!--
           HookInvalidArgs is a false positive of the hook stubs of
           https://github.com/humanmade/psalm-plugin-wordpress: with Psalm 7
           they flag add_action() of a hook WordPress fires with no arguments

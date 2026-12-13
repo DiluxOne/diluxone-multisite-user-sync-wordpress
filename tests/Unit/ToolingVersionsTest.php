@@ -56,6 +56,20 @@ final class ToolingVersionsTest extends TestCase {
 		$this->assertStringContainsString( 'false positive', $comment->data );
 	}
 
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function composer(): array {
+		$composer = json_decode( $this->read( 'composer.json' ), true );
+		$this->assertIsArray( $composer );
+		return $composer;
+	}
+
+	public function test_composer_requires_psalm_7(): void {
+		$constraint = (string) ( $this->composer()['require-dev']['vimeo/psalm'] ?? '' );
+		$this->assertMatchesRegularExpression( '/^\^7\.\d+(\.\d+)?$/', $constraint );
+	}
+
 	public function test_psalm_suppresses_no_taint_issue(): void {
 		$doc      = $this->xml( 'psalm.xml' );
 		$handlers = $doc->getElementsByTagName( 'issueHandlers' )->item( 0 );
