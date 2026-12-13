@@ -210,7 +210,20 @@ final class AdminMenusIntegrationTest extends IntegrationTestCase {
 		$this->assertSame( $active, $GLOBALS['sd_active_tab'], 'The 1.4 global still names the open tab.' );
 	}
 
-	#[DataProvider( 'home_tabs' )]
+	/**
+	 * The home tabs without the network home's heading: PHPUnit 12 warns
+	 * when a data set has more arguments than the test takes.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function site_home_tabs(): array {
+		return array_map(
+			static fn ( array $set ): array => array_slice( $set, 0, 2 ),
+			self::home_tabs()
+		);
+	}
+
+	#[DataProvider( 'site_home_tabs' )]
 	public function test_the_site_home_opens_the_requested_tab( string $requested, string $active ): void {
 		if ( '' !== $requested ) {
 			$_GET['tab'] = $requested;
