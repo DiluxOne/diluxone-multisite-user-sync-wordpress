@@ -11,10 +11,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use WPMUS\Config;
 use WPMUS\Plugin;
-use WPMUS\RequirementsChecker;
 use WPMUS\Repositories\UserRepository;
+use WPMUS\RequirementsChecker;
 use WPMUS\Sync\JobQueue;
 
 final class PluginWiringIntegrationTest extends IntegrationTestCase {
@@ -67,7 +68,7 @@ final class PluginWiringIntegrationTest extends IntegrationTestCase {
 	/**
 	 * @return array<string, array{0: string, 1: string, 2: int}>
 	 */
-	public function hooks(): array {
+	public static function hooks(): array {
 		return array(
 			'requirements'      => array( 'admin_init', 'check', 10 ),
 			'init'              => array( 'init', 'on_init', 10 ),
@@ -91,9 +92,7 @@ final class PluginWiringIntegrationTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider hooks
-	 */
+	#[DataProvider( 'hooks' )]
 	public function test_on_a_network_the_plugin_hooks_each_callback( string $hook, string $method, int $priority ): void {
 		$found = false;
 		foreach ( $GLOBALS['wp_filter'][ $hook ]->callbacks[ $priority ] ?? array() as $callback ) {

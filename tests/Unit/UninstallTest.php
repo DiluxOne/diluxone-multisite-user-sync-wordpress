@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 
 final class UninstallTest extends TestCase {
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_uninstall_deletes_the_plugins_data_and_nothing_else(): void {
 		$calls = array();
 		$log   = static function ( string $name ) use ( &$calls ): callable {

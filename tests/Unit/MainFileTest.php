@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 use WPMUS\Plugin;
 
 final class MainFileTest extends TestCase {
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_loading_the_main_file_on_a_network_builds_and_registers_the_plugin(): void {
 		$main_file = dirname( __DIR__, 2 ) . '/wpm-user-sync.php';
 		Functions\when( 'is_multisite' )->justReturn( true );

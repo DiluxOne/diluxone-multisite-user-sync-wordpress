@@ -70,6 +70,62 @@ final class ToolingVersionsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^\^7\.\d+(\.\d+)?$/', $constraint );
 	}
 
+	public function test_composer_requires_phpunit_12(): void {
+		$constraint = (string) ( $this->composer()['require-dev']['phpunit/phpunit'] ?? '' );
+		$this->assertMatchesRegularExpression( '/^\^12\.\d+(\.\d+)?$/', $constraint );
+	}
+
+	public function test_phpunit_12_is_the_one_running(): void {
+		$this->assertStringStartsWith( '12.', \PHPUnit\Runner\Version::id() );
+	}
+
+	public function test_every_phpunit_config_validates_against_the_installed_schema(): void {
+		$xsd = $this->path( 'vendor/phpunit/phpunit/phpunit.xsd' );
+		$this->assertFileExists( $xsd );
+		foreach ( array( 'phpunit.xml.dist', 'phpunit-integration.xml', 'phpunit-load.xml' ) as $config ) {
+			$doc      = $this->xml( $config );
+			$previous = libxml_use_internal_errors( true );
+			libxml_clear_errors();
+			$valid  = $doc->schemaValidate( $xsd );
+			$errors = array_map( static fn ( \LibXMLError $e ): string => trim( $e->message ), libxml_get_errors() );
+			libxml_clear_errors();
+			libxml_use_internal_errors( $previous );
+			$this->assertTrue( $valid, $config . ' validates against PHPUnit\'s schema: ' . implode( '; ', $errors ) );
+			$this->assertSame(
+				'vendor/phpunit/phpunit/phpunit.xsd',
+				$doc->documentElement->getAttributeNS( 'http://www.w3.org/2001/XMLSchema-instance', 'noNamespaceSchemaLocation' ),
+				$config . ' points at the installed schema.'
+			);
+		}
+	}
+
+	public function test_phpunit_configs_keep_their_strictness(): void {
+		$expected = array(
+			'phpunit.xml.dist'        => array(
+				'failOnWarning'                 => 'true',
+				'failOnRisky'                   => 'true',
+				'beStrictAboutOutputDuringTests' => 'true',
+				'executionOrder'                => 'random',
+			),
+			'phpunit-integration.xml' => array(
+				'failOnRisky'                   => 'true',
+				'beStrictAboutOutputDuringTests' => 'false',
+				'executionOrder'                => 'default',
+			),
+			'phpunit-load.xml'        => array(
+				'failOnRisky'                   => 'true',
+				'beStrictAboutOutputDuringTests' => 'false',
+				'cacheResult'                   => 'false',
+			),
+		);
+		foreach ( $expected as $config => $attributes ) {
+			$root = $this->xml( $config )->documentElement;
+			foreach ( $attributes as $name => $value ) {
+				$this->assertSame( $value, $root->getAttribute( $name ), $config . ' keeps ' . $name . '.' );
+			}
+		}
+	}
+
 	public function test_psalm_suppresses_no_taint_issue(): void {
 		$doc      = $this->xml( 'psalm.xml' );
 		$handlers = $doc->getElementsByTagName( 'issueHandlers' )->item( 0 );

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use WPMUS\Config;
 use WPMUS\Repositories\SiteRepository;
 use WPMUS\Repositories\UserRepository;
@@ -53,7 +54,7 @@ final class ExclusionsIntegrationTest extends IntegrationTestCase {
 	/**
 	 * @return array<string,array{0:string}>
 	 */
-	public function inactive_flags(): array {
+	public static function inactive_flags(): array {
 		return array(
 			'archived' => array( 'archived' ),
 			'spam'     => array( 'spam' ),
@@ -61,9 +62,7 @@ final class ExclusionsIntegrationTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider inactive_flags
-	 */
+	#[DataProvider( 'inactive_flags' )]
 	public function test_inactive_sites_are_not_synced( string $flag ): void {
 		$user_id = $this->make_user( $this->slug( 'flag-' . $flag ) );
 		$blog_id = $this->make_site( $this->slug( 'inactive-' . $flag ) );
