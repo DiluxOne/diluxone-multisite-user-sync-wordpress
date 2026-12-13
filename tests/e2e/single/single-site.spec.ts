@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { wp } from '../support/cli';
-import { ADMIN_PASS, ADMIN_USER, SINGLE_ENV } from '../support/env';
+import { ADMIN_PASS, ADMIN_USER, SINGLE_ENV, SINGLE_URL } from '../support/env';
 import { signIn } from '../support/ui';
 
 /**
@@ -15,7 +15,16 @@ import { signIn } from '../support/ui';
 
 const SLUG = 'wpm-user-sync';
 
-const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'tests-cli' });
+/**
+ * WP-CLI on the site the browser is on. `make test-e2e-single` points the
+ * browser at the Plugin Check environment's tests site (WPMUS_SINGLE_URL),
+ * whose WP-CLI is `tests-cli`; with no WPMUS_SINGLE_URL (the "Test first"
+ * check's single site) the browser is on the dev site, whose WP-CLI is `cli`.
+ * A command run on the other site would leave the browser's site as it was.
+ */
+const SITE_CLI = SINGLE_URL ? 'tests-cli' : 'cli';
+
+const cli = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: SITE_CLI });
 
 /** How a command ended: whether it exited with 0, and what it printed (stdout and stderr when it failed). */
 interface Outcome {
@@ -127,28 +136,5 @@ test('a WP-CLI command that fires admin_init leaves it active and finishes', () 
 	} finally {
 		// Inactive again whatever happened above, for the next test.
 		outputOf(() => cli(['plugin', 'deactivate', SLUG]));
-	}
-});
-
-test('Plugin Check runs to the end with the plugin active', () => {
-	// What `make plugin-check` and the "WordPress Plugin Check" job run, on the
-	// Plugin Check environment's own site, where Plugin Check is installed.
-	const pcp = (args: string[]): string => wp(args, { cwd: SINGLE_ENV, container: 'cli' });
-	// wp-env activates the plugins it mounts; the site is left as it was found.
-	const wasActive = /Status:\s*Active/.test(outputOf(() => pcp(['plugin', 'status', SLUG])));
-
-	try {
-		const activated = attempt(() => pcp(['plugin', 'activate', SLUG]));
-		expect(activated.out).not.toContain('requires WordPress Multisite');
-		expect(activated.ok, `wp plugin activate exits with 0:\n${activated.out}`).toBe(true);
-
-		const checked = attempt(() => pcp(['plugin', 'check', SLUG, '--format=table', '--severity=5']));
-		expect(checked.out).not.toContain('requires WordPress Multisite');
-		expect(checked.ok, `wp plugin check exits with 0:\n${checked.out}`).toBe(true);
-		expect(outputOf(() => pcp(['plugin', 'status', SLUG]))).toMatch(/Status:\s*Active/);
-	} finally {
-		if (!wasActive) {
-			outputOf(() => pcp(['plugin', 'deactivate', SLUG]));
-		}
 	}
 });
