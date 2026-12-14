@@ -4,7 +4,7 @@ Tags: multisite, users, user sync, network, roles
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.0.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,8 +116,13 @@ First release. Check help for all features.
 
 == Changelog ==
 
-= 2.0.0 =
 
+= 3.0.0 =
+* Breaking changes: the plugin now requires PHP 8.3. A site on an older PHP must upgrade PHP before updating the plugin.
+* A WP-CLI command on a site that is not a network, such as wordpress.org's Plugin Check, no longer deactivates the plugin or stops with the "requires WordPress Multisite" page.
+* Tested with WordPress 7.2.
+
+= 2.0.0 =
 * The plugin is now called DiluxOne Multisite User Sync, in the DiluxOne family. Nothing else changes for your network: same settings, same screens, same slug.
 * Requires PHP 8.0 or newer (it was 7.4). Tested with WordPress 7.1.
 * Security: the new-site trigger gave each new site's members the role they held on the main site, so main-site editors and administrators became editors and administrators of every new site. Every new membership now gets the new site's own default role, and subscriber when that role does not exist there.
