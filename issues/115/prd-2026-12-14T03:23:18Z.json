@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 115,
+  "prd_sha256": "b297417c8a58c2dca082b0fa1de396b2086b039695ee17d65bd89eb53da35d56",
+  "prd": "### Problem\n\nThe release of 3.0.0 stopped without publishing anything (https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/49183636799): \"The newest changelog entry is '= 2.0.0 =' but the labels of what merged give 3.0.0\". The release job takes the first `= X.Y.Z =` heading of `readme.txt`, and in this readme that is the `== Upgrade Notice ==` section, which comes before `== Changelog ==` and still starts at `= 2.0.0 =`. 3.0.0 also changes what a network needs (PHP 8.3), and wordpress.org shows the Upgrade Notice beside the update, so it should have a notice of its own anyway.\n\n### Scope\n\n- Add a `= 3.0.0 =` entry at the top of `== Upgrade Notice ==` in `readme.txt`: one sentence saying the plugin now requires PHP 8.3 (a site on older PHP upgrades PHP first) and that WP-CLI and Plugin Check run on a single site again.\n\n### Out of scope\n\n- The `== Changelog ==` section and the version markers (the release pull request #114 already set them).\n- How the shared release job finds the newest entry (DiluxOne/.github).\n\n### Acceptance criteria\n\n- C1: Given `readme.txt` on `main`, when the first `= X.Y.Z =` heading of the file is read, then it is `= 3.0.0 =`, and it heads the Upgrade Notice entry that names PHP 8.3.\n- C2: Given the pull request, when `make readme-check` and the changelog check run, then both pass and `== Changelog ==` is unchanged.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T03:23:18Z",
+  "policy": "DiluxOne/.github@ef8b9d13a86d"
+}
