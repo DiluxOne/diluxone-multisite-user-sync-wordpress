@@ -55,6 +55,12 @@ final class NoReleasePinnedTestsTest extends TestCase {
 		$this->assertNotEmpty( $this->unit_tests() );
 	}
 
+	public function test_a_test_reading_the_next_release_3_0_1_would_be_caught(): void {
+		$this->assertMatchesRegularExpression( self::LITERAL_HEADING, "\$changelog = \"= 3.0.1 =\\n\";" );
+		$this->assertMatchesRegularExpression( self::ESCAPED_VERSION, "preg_match( '/^= 3\\.0\\.1 =/m', \$readme );" );
+		$this->assertDoesNotMatchRegularExpression( self::ESCAPED_VERSION, "'/^= \\d+\\.\\d+(\\.\\d+)? =\$/m'" );
+	}
+
 	public function test_no_unit_test_pins_a_released_version_of_the_readme(): void {
 		$pinned = array();
 		foreach ( $this->unit_tests() as $relative => $source ) {
