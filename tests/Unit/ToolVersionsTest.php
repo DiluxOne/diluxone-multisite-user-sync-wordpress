@@ -98,4 +98,25 @@ final class ToolVersionsTest extends TestCase {
 			'WP_CLI_IMAGE is the image of WP_CLI_VERSION, the version the shared workflow installs.'
 		);
 	}
+
+	public function test_the_makefile_writes_no_version_or_image_tag_of_its_own(): void {
+		$versions = $this->versions();
+		$code     = $this->makefile_code();
+
+		// A pulled image written as name:tag, whatever its tag (a version, a
+		// variable): the name and its tag come from tool-versions.env.
+		$this->assertDoesNotMatchRegularExpression(
+			'/(?<![\w.\/-])(php|composer|wordpress|alpine|mysql|node|lycheeverse\/lychee):/',
+			$code,
+			'The Makefile names an image of its own instead of one from tool-versions.env.'
+		);
+		$this->assertDoesNotMatchRegularExpression(
+			'/(?<![\w.\/$(-])[a-z0-9-]+\/[a-z0-9._-]+:\d/',
+			$code,
+			'The Makefile pins a namespaced image of its own.'
+		);
+		foreach ( $versions as $name => $value ) {
+			$this->assertStringNotContainsString( $value, $code, $name . '\'s value is written in the Makefile, not only in tool-versions.env.' );
+		}
+	}
 }

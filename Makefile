@@ -34,6 +34,11 @@ DOCKER_RUN  := docker run --rm -u $(DOCKER_USER) -v $(CURDIR):/app -w /app
 # Override one run on the command line: make stan COMPOSER_IMAGE=composer:2.8
 include tool-versions.env
 
+# PHP_IMAGE (name:X.Y-variant) at another PHP version, for the unit lane on
+# the minimum PHP and the syntax check on each supported one: the same image
+# and variant, only the version changed, e.g. $(call php_image,8.3).
+php_image = $(firstword $(subst :, ,$(PHP_IMAGE))):$(1)-$(lastword $(subst -, ,$(PHP_IMAGE)))
+
 # The gettext tools (msgfmt, msgcmp, msgcat), in an image built here once
 # from GETTEXT_BASE (`make gettext-image`), so the host needs none. Its tag
 # follows the base, so a bump of GETTEXT_BASE builds it again.
@@ -246,7 +251,7 @@ unit-min-vendor: ## Resolve the unit suite's packages for the minimum PHP, in bu
 
 .PHONY: test-unit-min
 test-unit-min: unit-min-vendor ## Unit suite on the oldest PHP the plugin supports (8.3).
-	$(DOCKER_RUN) -v "$(CURDIR)/$(UNIT_MIN_DIR)/vendor:/app/vendor" php:$(MIN_PHP)-cli ./vendor/bin/phpunit --testsuite unit
+	$(DOCKER_RUN) -v "$(CURDIR)/$(UNIT_MIN_DIR)/vendor:/app/vendor" $(call php_image,$(MIN_PHP)) ./vendor/bin/phpunit --testsuite unit
 
 # Both wp-env sites are networks (.wp-env.json, "multisite": true): the tests
 # site (8899) is the one the integration suite boots.
@@ -484,7 +489,7 @@ syntax: central dist ## php -l on every shipped PHP file, on every supported PHP
 	  MAIN=$(SLUG).php README=readme.txt python3 "$(CENTRAL)/scripts/php-versions.py" | sed -n 's/^versions=//p' | tr -d '[]"' | tr ',' ' '); \
 	  [ -n "$$versions" ] || { echo "✖ php-versions.py gave no PHP versions"; exit 1; }; \
 	  for v in $$versions; do \
-	    docker run --rm -u $(DOCKER_USER) -v $(CURDIR)/$(DIST_DIR):/app:ro -w /app php:$$v-cli \
+	    docker run --rm -u $(DOCKER_USER) -v $(CURDIR)/$(DIST_DIR):/app:ro -w /app $(call php_image,$$v) \
 	      sh -c 'find . -type f -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null' || { echo "✖ PHP $$v: syntax error (above)"; exit 1; }; \
 	    echo "✔ PHP $$v syntax"; \
 	  done
