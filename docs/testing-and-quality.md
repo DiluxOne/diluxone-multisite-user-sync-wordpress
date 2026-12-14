@@ -50,7 +50,9 @@ day (and by hand) everything runs on `main` against today's WordPress and
 tools. A failure of that daily run opens one issue of Type Bug, and each
 further failing day adds its run to the same issue while it is open, so a
 check that breaks on `main` with nothing merged is known before a pull
-request meets it. When WordPress ships a release, the bot opens the issue to raise
+request meets it. An autopilot pull request whose check fails at the head of `main`
+too links that issue, waits, and runs the check again when it closes,
+without asking a maintainer (`needs-human`) for a failure it did not cause. When WordPress ships a release, the bot opens the issue to raise
 `Tested up to` in `readme.txt` (Plugin Check, strict, fails on an old one),
 to be worked like any other: the suites run against the new WordPress first.
 
