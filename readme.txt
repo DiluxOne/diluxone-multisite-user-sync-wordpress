@@ -93,6 +93,9 @@ Translations for Spanish (Argentina, Spain, Mexico), Portuguese (Brazil, Portuga
 
 == Upgrade Notice ==
 
+= 3.0.0 =
+Requires PHP 8.3 (a site on an older PHP upgrades PHP first), and WP-CLI commands and Plugin Check run on a single site again.
+
 = 2.0.0 =
 Requires PHP 8.0. Security fixes: new sites no longer copy main-site roles, removed people stay removed, administrator is never copied, and site administrators can no longer pull the whole network into their site.
 
