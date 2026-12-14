@@ -45,8 +45,12 @@ runs only the fast checks and the review; the integration and end-to-end
 suites and Plugin Check show as skipped, which the ruleset accepts. "Code"
 is the `code` list of the organisation's policy plus this repository's
 [`.github/review-policy.yml`](../.github/review-policy.yml). A push to `main`
-runs everything unless its tree is the one the pull request tested; once a
-week everything runs against today's WordPress.
+runs everything unless its tree is the one the pull request tested; every
+day (and by hand) everything runs on `main` against today's WordPress and
+tools. A failure of that daily run opens one issue of Type Bug, and each
+further failing day adds its run to the same issue while it is open, so a
+check that breaks on `main` with nothing merged is known before a pull
+request meets it.
 
 **The tools' versions.** Every image a check runs (WP-CLI, Composer, the
 tools' PHP, the gettext base, lychee) is pinned in

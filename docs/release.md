@@ -120,7 +120,7 @@ Claude review, the auto-merge decision), the rulesets on `main` and on the
 the labels and the merge settings. What this repository keeps is its own:
 
 - **The callers in `.github/workflows/`:** `plugin-checks.yml` (the fast
-  checks, the wp-env suites and the weekly run), `issues.yml` (the triage,
+  checks, the wp-env suites and the daily run on `main`), `issues.yml` (the triage,
   the reproduction of a report the triage calls a bug or a maintainer labels
   `repro:run`, and the job that puts an accepted issue on the Multisite User
   Sync Project), `pull-request-comments.yml` (answers to
