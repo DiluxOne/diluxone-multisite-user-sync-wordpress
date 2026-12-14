@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 117,
+  "prd_sha256": "5d0a65e4c27bd78c8dd09e3cbc5189e3ec50c5fc825f491651ffd9323bee9768",
+  "prd": "### Problem\n\n`tests/Unit/ReadmeUpgradeNoticeTest.php` (#116) pins the 3.0.0 release: it requires the first `= X.Y.Z =` heading of `readme.txt` to be `= 3.0.0 =` and the Changelog to begin with the literal 3.0.0 entry. The next release pull request writes a new Changelog entry, and the next Upgrade Notice adds a new heading, so the test fails on the release of the next version. It also no longer guards anything: since DiluxOne/.github#1169 (v7.27.0) the release job reads the version and the notes only inside `== Changelog ==`, so where the Upgrade Notice sits no longer matters.\n\n### Scope\n\n- Remove `tests/Unit/ReadmeUpgradeNoticeTest.php`.\n\n### Out of scope\n\n- `readme.txt` (the 3.0.0 Upgrade Notice and Changelog stay as published).\n- The organisation's release job.\n\n### Acceptance criteria\n\n- C1: Given `main` after this change, when the unit suite runs, then no test refers to a specific released version of `readme.txt` and the suite passes.\n- C2: Given a later release pull request that adds `= 3.0.1 =` to the Changelog and the Upgrade Notice, when the unit suite runs, then no test fails because of it.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T04:15:55Z",
+  "policy": "DiluxOne/.github@ef8b9d13a86d"
+}
