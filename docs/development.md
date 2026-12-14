@@ -144,9 +144,17 @@ mu-plugin, `WP_DEBUG` and `WP_DEBUG_LOG` on (errors go to
 `wp-content/debug.log`), ports 8898/8899. Override locally in a git-ignored
 `.wp-env.override.json`.
 
-Docker images: `COMPOSER_IMAGE` (`composer:2`), `WP_CLI_IMAGE`
-(`wordpress:cli`), `PHP_IMAGE` (`php:8.5-cli`, the PHP the tools run on); pin any of them
-on the command line, e.g. `make stan COMPOSER_IMAGE=composer:2.8`.
+`tool-versions.env`: the version of every tool a check runs, in one place,
+read by the Makefile (`include`) and by the shared workflows, so
+`make pre-pr` and CI run the same tools: `WP_CLI_VERSION` and its image
+`WP_CLI_IMAGE` (WP-CLI 2.12.0, never the floating `wordpress:cli`),
+`COMPOSER_IMAGE`, `PHP_IMAGE` (the PHP the tools run on), `GETTEXT_BASE` (the
+gettext image's base) and `LYCHEE_IMAGE`. One `NAME=value` per line and
+nothing else; a unit test (`tests/Unit/ToolVersionsTest.php`) refuses any
+other line, an image without a version in its tag, and a version written in
+the Makefile instead. A bump is a pull request that changes this file alone
+and runs every check. Override one run on the command line, e.g.
+`make stan COMPOSER_IMAGE=composer:2.8`.
 
 ## Manual install
 

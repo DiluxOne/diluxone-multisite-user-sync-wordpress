@@ -33,6 +33,7 @@ composer.lock
 # Dev environment
 .wp-env.json
 .wp-env.override.json
+tool-versions.env
 
 # Linters / static analysis configuration and caches
 phpcs.xml

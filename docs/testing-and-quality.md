@@ -48,6 +48,15 @@ is the `code` list of the organisation's policy plus this repository's
 runs everything unless its tree is the one the pull request tested; once a
 week everything runs against today's WordPress.
 
+**The tools' versions.** Every image a check runs (WP-CLI, Composer, the
+tools' PHP, the gettext base, lychee) is pinned in
+[`tool-versions.env`](../tool-versions.env), which the Makefile includes and
+the shared workflows read: `make pre-pr` and CI run the same WP-CLI, so a
+new release of a tool cannot fail one and pass the other. A bump is a pull
+request that changes that file alone and runs every check;
+`tests/Unit/ToolVersionsTest.php` fails a floating tag (such as
+`wordpress:cli`) or a version written in the Makefile instead.
+
 ## Unit tests
 
 [`tests/Unit/`](../tests/Unit/), pure PHP: Brain Monkey stubs WordPress

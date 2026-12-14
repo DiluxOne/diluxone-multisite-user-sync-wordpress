@@ -28,16 +28,16 @@ DOCKER ?= 1
 DOCKER_USER := $(shell id -u):$(shell id -g)
 DOCKER_RUN  := docker run --rm -u $(DOCKER_USER) -v $(CURDIR):/app -w /app
 
-# Pin floating tags via env override for reproducibility:
-#   make stan COMPOSER_IMAGE=composer:2.7
-COMPOSER_IMAGE ?= composer:2
-WP_CLI_IMAGE   ?= wordpress:cli
-PHP_IMAGE      ?= php:8.5-cli
+# The images (COMPOSER_IMAGE, WP_CLI_IMAGE, PHP_IMAGE, GETTEXT_BASE,
+# LYCHEE_IMAGE) and their versions come from tool-versions.env, the one file
+# the shared workflows read too, so local and CI run the same tools (#103).
+# Override one run on the command line: make stan COMPOSER_IMAGE=composer:2.8
+include tool-versions.env
 
 # The gettext tools (msgfmt, msgcmp, msgcat), in an image built here once
-# from GETTEXT_BASE (`make gettext-image`), so the host needs none.
-GETTEXT_BASE  ?= alpine:3.22
-GETTEXT_IMAGE ?= wpmus-gettext:1
+# from GETTEXT_BASE (`make gettext-image`), so the host needs none. Its tag
+# follows the base, so a bump of GETTEXT_BASE builds it again.
+GETTEXT_IMAGE ?= wpmus-gettext:$(subst :,-,$(GETTEXT_BASE))
 
 ifeq ($(DOCKER),1)
 COMPOSER  := $(DOCKER_RUN) $(COMPOSER_IMAGE) composer
@@ -634,8 +634,8 @@ pre-pr: ## Every check the pull request and the merge queue run, on a fresh clon
 # The docs job of the conventions workflow, the same checks locally: relative
 # links in every Markdown file resolve (lychee, the version CI runs), and no
 # retired product name is back (the `retired-names:` regex of
-# .github/review-policy.yml, when it names any).
-LYCHEE_IMAGE ?= lycheeverse/lychee:0.24.2
+# .github/review-policy.yml, when it names any). LYCHEE_IMAGE comes from
+# tool-versions.env.
 
 .PHONY: docs-check
 docs-check: ## Relative links in every Markdown file resolve, and no retired product name is back (what CI's docs job checks).
