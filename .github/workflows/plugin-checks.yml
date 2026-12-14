@@ -19,10 +19,12 @@ on:
     types: [checks_requested]
   push:
     branches: [main]
-  # Once a week, and by hand, everything runs whatever changed: the suites
-  # against today's WordPress and tools. A failure opens (or updates) one issue.
+  # Every night, and by hand, everything runs whatever changed: the whole
+  # regression against today's WordPress and tools (#1146; every other run
+  # on the organisation's fixed WordPress, #1148). A failure opens (or
+  # updates) one issue and blocks no pull request.
   schedule:
-    - cron: '17 6 * * 1'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
