@@ -55,7 +55,8 @@ step-by-step flow with its commands is in
 7. **Say what waits on whom, with its link.** When a step waits on a
    person, tell the maintainer the action and the full URL, one per line
    ("Add `accepted` to https://github.com/DiluxOne/<repo>/issues/<n>",
-   "Approve and merge https://github.com/DiluxOne/<repo>/pull/<n>"), never
+   "Answer the autopilot's question on
+   https://github.com/DiluxOne/<repo>/issues/<n>"), never
    "the issue needs accepting" alone. Someone working from a fork or a
    clone cannot accept, approve or merge: never ask them for a
    maintainer's step; tell them a maintainer will review it and answer
@@ -91,6 +92,15 @@ step-by-step flow with its commands is in
    `- @login: co-author|suggested|reported (<link>)` per line); the merge
    writes their trailers, and a maintainer corrects the list with
    `/coauthor @login` and `/uncoauthor @login`.
+11. **Never ask a maintainer for the engine's step.** An agent never asks
+   a maintainer for a step of a pull request (approve it, merge it, re-run
+   its checks, mark it ready), for a flow label (`autopilot:continue`,
+   `needs-human`, `autopilot:*`) or for a decision already taken (an issue
+   already accepted, an answer already given): the engine takes those
+   steps, or asks the person whose step it is on the item's board. When
+   the flow stalls, report it as a gap of the engine, in one issue in
+   DiluxOne/.github with the full URL of the stalled item, never as a
+   manual step for a person.
 <!-- dx:org:end -->
 
 What follows is this repository's own: what an agent working here (Claude
