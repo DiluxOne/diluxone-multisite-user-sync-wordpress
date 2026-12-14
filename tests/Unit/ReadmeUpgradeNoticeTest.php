@@ -52,4 +52,20 @@ final class ReadmeUpgradeNoticeTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/^= 3\.0\.0 =\n(.+?)(?=\n= |\s*$)/s', ltrim( $notices ), $entry ) );
 		$this->assertStringContainsString( 'PHP 8.3', $entry[1] );
 	}
+
+	/**
+	 * The notice changes nothing in the Changelog: it still begins with the
+	 * 3.0.0 entry as the release pull request (#114) wrote it.
+	 */
+	public function test_changelog_still_begins_with_the_released_3_0_0_entry(): void {
+		$changelog = ltrim( $this->section( $this->readme(), 'Changelog' ) );
+
+		$expected = "= 3.0.0 =\n"
+			. "* Breaking changes: the plugin now requires PHP 8.3. A site on an older PHP must upgrade PHP before updating the plugin.\n"
+			. "* A WP-CLI command on a site that is not a network, such as wordpress.org's Plugin Check, no longer deactivates the plugin or stops with the \"requires WordPress Multisite\" page.\n"
+			. "* Tested with WordPress 7.2.\n"
+			. "\n= 2.0.0 =\n";
+
+		$this->assertStringStartsWith( $expected, $changelog );
+	}
 }
