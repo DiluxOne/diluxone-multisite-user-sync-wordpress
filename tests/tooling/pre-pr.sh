@@ -43,25 +43,27 @@ trap cleanup EXIT
 git clone -q --no-hardlinks "$here" "$clone"
 git -C "$clone" fetch -q "$here" '+refs/remotes/origin/*:refs/remotes/origin/*'
 
-# 1. What `make -n pre-pr` names: every item of the kind's `pre-pr` list
-# (kinds/<kind>/pack.yml in DiluxOne/.github, `pre-pr.py covers`), each by
-# the commands that check it. An item of the list this test does not know
-# fails, so a new one in the pack is not passed over.
-dry=$(make -C "$clone" --no-print-directory -n pre-pr)
+# 1. What `make -n pre-pr` names, with the organisation's part it runs from
+# dx.mk: every item of the kind's `pre-pr` list (kinds/<kind>/pack.yml in
+# DiluxOne/.github, `pre-pr.py covers`), each by the commands that check it.
+# An item of the list this test does not know fails, so a new one in the
+# pack is not passed over.
+dry="$(make -C "$clone" --no-print-directory -n pre-pr)
+$(cat "$clone/dx.mk")"
 make -C "$clone" --no-print-directory central >/dev/null
 covers=$(python3 "$clone/build/.dx-central/scripts/pre-pr.py" covers "$clone")
 [ -n "$covers" ] && ok "the kind's pre-pr list is read" || ko "the kind's pre-pr list is empty"
 
 needs() { # <item>: the patterns `make -n pre-pr` must show for it, one per line
 	case "$1" in
-		lint*) printf '%s\n' 'make[^;]* lint\b' 'design-lint' ;;
-		static\ analysis*) printf '%s\n' 'make[^;]* stan\b' 'make[^;]* psalm\b' ;;
-		unit\ tests*) printf '%s\n' 'make[^;]* test-unit\b' 'make[^;]* test-unit-min\b' ;;
+		lint*) printf '%s\n' '^composer lint$' 'design-lint' ;;
+		static\ analysis*) printf '%s\n' '^composer stan$' '^composer psalm:taint$' ;;
+		unit\ tests*) printf '%s\n' 'unit-suite\.py" run' 'make[^;]* test-unit-min\b' ;;
 		translations*) printf '%s\n' 'make[^;]* i18n-form\b' 'make[^;]* i18n-check\b' 'make[^;]* i18n-pot\b' 'make[^;]* i18n-mo\b' ;;
 		Plugin\ Check*) printf '%s\n' 'make[^;]* plugin-check\b' ;;
 		integration\ tests*) printf '%s\n' 'make[^;]* pre-pr-env\b' 'phpunit -c phpunit-integration\.xml' ;;
-		every\ E2E\ suite*) printf '%s\n' 'CI=1 [^;]*npx playwright test;' 'CI=1 [^;]*test-e2e-single' ;;
-		the\ review\ rules*) printf '%s\n' 'make[^;]* review-rules\b' ;;
+		every\ E2E\ suite*|the\ E2E\ specs*) printf '%s\n' 'CI=1 [^;]*npx playwright test;' 'CI=1 [^;]*test-e2e-single' ;;
+		the\ review\ rules*) printf '%s\n' 'review-rules\.php' ;;
 		*) return 1 ;;
 	esac
 }

@@ -10,7 +10,7 @@ import { basename, join } from 'node:path';
 /**
  * The wp-env project directory of the dev network: the repository root
  * (`make env`) unless WPMUS_ENV names another, the network `make pre-pr`
- * starts in build/pre-pr with ports of its own.
+ * starts in build/pre-pr-own with ports of its own.
  */
 export const DEV_ENV = process.env.WPMUS_ENV || '.';
 

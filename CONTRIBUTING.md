@@ -27,7 +27,9 @@ not is in [`docs/roadmap.md`](docs/roadmap.md).
    clones the organisation's shared scripts from
    [DiluxOne/.github](https://github.com/DiluxOne/.github) into `build/` at
    the ref the workflows call, and runs every check the pull request and the
-   merge queue run, one after the other, stopping at the first failure. Its
+   merge queue run, one after the other, stopping at the first failure: this
+   repository's part (`make pre-pr-own`) first, then the organisation's
+   (`dx.mk`, kept in step by DiluxOne/.github, never edited here). Its
    suites run on a wp-env network of its own (ports 8902/8903), stopped at
    the end whatever happened. The version markers check needs `gh` logged in;
    without it, that one check says it did not run, and CI runs it.

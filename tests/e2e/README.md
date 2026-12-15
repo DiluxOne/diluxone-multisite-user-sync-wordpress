@@ -19,9 +19,9 @@ make test-e2e    # the network suite, then the single-site check
 dist` first) and runs only the single-site check.
 
 `make pre-pr` needs none of this up: it starts a network of its own in
-`build/pre-pr` (<http://localhost:8902>, the tests network on 8903), runs
+`build/pre-pr-own` (<http://localhost:8902>, the tests network on 8903), runs
 the network suite there with `CI=1` (CI's retries and reporter),
-`WPMUS_ENV=build/pre-pr` and `WP_BASE_URL=http://localhost:8902`, then the
+`WPMUS_ENV=build/pre-pr-own` and `WP_BASE_URL=http://localhost:8902`, then the
 single-site check, and stops both environments at the end. `WPMUS_ENV` names
 the wp-env project of the dev network for the suite: its `.wp-env.json` gives
 the URL, and WP-CLI runs in that project's containers.

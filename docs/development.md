@@ -47,7 +47,7 @@ stack does not have):
 | `http://localhost:8898/<slug>/` | Each site you add. |
 | <http://localhost:8899/> | The tests network; the integration suite boots it. |
 | <http://localhost:8900/>, <http://localhost:8901/> | The Plugin Check environment (`make plugin-check`): plain single sites with the built plugin. The single-site end-to-end check uses 8901. |
-| <http://localhost:8902/>, <http://localhost:8903/> | `make pre-pr`'s own networks (`build/pre-pr`): the end-to-end suite on 8902, the integration suite on 8903. Started fresh by `make pre-pr` and stopped when it ends. |
+| <http://localhost:8902/>, <http://localhost:8903/> | `make pre-pr`'s own networks (`build/pre-pr-own`): the end-to-end suite on 8902, the integration suite on 8903. Started fresh by `make pre-pr` and stopped when it ends. |
 
 The ports avoid the other DiluxOne plugins on the same machine
 (diluxone-offload on 8888/8889 and 8896/8897, diluxone-users on
@@ -144,9 +144,12 @@ mu-plugin, `WP_DEBUG` and `WP_DEBUG_LOG` on (errors go to
 `wp-content/debug.log`), ports 8898/8899. Override locally in a git-ignored
 `.wp-env.override.json`.
 
-Docker images: `COMPOSER_IMAGE` (`composer:2`), `WP_CLI_IMAGE`
-(`wordpress:cli`), `PHP_IMAGE` (`php:8.5-cli`, the PHP the tools run on); pin any of them
-on the command line, e.g. `make stan COMPOSER_IMAGE=composer:2.8`.
+Docker images: `COMPOSER_IMAGE` (`composer:2`, which also runs WP-CLI),
+`PHP_IMAGE` (`php:8.5-cli`, the PHP the tools run on); pin any of them on the
+command line, e.g. `make stan COMPOSER_IMAGE=composer:2.8`. WP-CLI itself is
+the organisation's one version of it (`tools/versions.yml` in
+DiluxOne/.github), which `make wp-cli` installs into the git directory's
+`dx-tools`, its SHA-512 checked.
 
 ## Manual install
 

@@ -31,8 +31,13 @@ DOCKER_RUN  := docker run --rm -u $(DOCKER_USER) -v $(CURDIR):/app -w /app
 # Pin floating tags via env override for reproducibility:
 #   make stan COMPOSER_IMAGE=composer:2.7
 COMPOSER_IMAGE ?= composer:2
-WP_CLI_IMAGE   ?= wordpress:cli
 PHP_IMAGE      ?= php:8.5-cli
+
+# WP-CLI is the organisation's one version of it (DiluxOne/.github#1068,
+# tools/versions.yml), installed by `make wp-cli` into DX_TOOLS (the git
+# directory's dx-tools, which dx.mk exports), the same file `make pre-pr` and
+# the shared workflows run; with Docker it runs on the composer image's PHP.
+WP_CLI_PHAR = $(DX_TOOLS)/wp
 
 # The gettext tools (msgfmt, msgcmp, msgcat), in an image built here once
 # from GETTEXT_BASE (`make gettext-image`), so the host needs none.
@@ -43,13 +48,13 @@ ifeq ($(DOCKER),1)
 COMPOSER  := $(DOCKER_RUN) $(COMPOSER_IMAGE) composer
 VENDOR    := $(DOCKER_RUN) $(COMPOSER_IMAGE)
 PSALM_CMD := $(DOCKER_RUN) $(PHP_IMAGE) ./vendor/bin/psalm
-WP_CLI    := $(DOCKER_RUN) $(WP_CLI_IMAGE)
+WP_CLI     = $(DOCKER_RUN) -v $(DX_TOOLS):$(DX_TOOLS) $(COMPOSER_IMAGE) php $(WP_CLI_PHAR)
 GETTEXT   := $(DOCKER_RUN) $(GETTEXT_IMAGE)
 else
 COMPOSER  := composer
 VENDOR    :=
 PSALM_CMD := ./vendor/bin/psalm
-WP_CLI    := wp
+WP_CLI     = php $(WP_CLI_PHAR)
 GETTEXT   :=
 endif
 
@@ -90,8 +95,8 @@ BASE_REF  ?= origin/main
 # .wp-env.json, which is what wp-env and the test suites read.
 PCP_PORT       := 8900
 PCP_TESTS_PORT := 8901
-# The suites of `make pre-pr`, on a network of their own (build/pre-pr), so
-# they never touch what `make env` serves.
+# The suites `make pre-pr` runs itself, on a network of their own
+# (build/pre-pr-own), so they never touch what `make env` serves.
 PRE_PR_PORT       := 8902
 PRE_PR_TESTS_PORT := 8903
 
@@ -155,13 +160,17 @@ ifeq ($(DOCKER),1)
 endif
 
 .PHONY: i18n
-i18n: central gettext-image ## Refresh languages/wpm-user-sync.pot from the source strings, in the form that merges.
+i18n: central gettext-image wp-cli ## Refresh languages/wpm-user-sync.pot from the source strings, in the form that merges.
 	$(WP_CLI) i18n make-pot . languages/$(SLUG).pot \
 	    --slug=$(SLUG) \
 	    --domain=$(SLUG) \
 	    --location=false \
 	    --exclude=tests,vendor,node_modules,.wordpress-org,docs,build,.dx-central,.dx-io,.dx-out
 	$(GETTEXT_CENTRAL) bash $(CENTRAL_IN)/scripts/plugin-i18n.sh normalise .
+
+.PHONY: wp-cli
+wp-cli: central ## Install the organisation's WP-CLI into DX_TOOLS (checked against its SHA-512; kept when already there).
+	@bash "$(CENTRAL)/scripts/tool.sh" wp-cli "$(WP_CLI_PHAR)"
 
 .PHONY: i18n-update
 i18n-update: i18n ## Merge the refreshed .pot into every shipped .po (keeps existing translations).
@@ -183,18 +192,17 @@ i18n-form: central gettext-image ## Fail if a .pot or .po is not in the form tha
 # (a missing translator comment, a dynamic domain); this does the same on the
 # dist, and fails too when the committed .pot is not what the code gives.
 I18N_DIR    := build/i18n
-I18N_MOVING := -e '^\# Copyright' -e '^"Project-Id-Version: '
 
 .PHONY: i18n-pot
-i18n-pot: central gettext-image dist ## Extract the strings of the dist: any warning fails, and so does a stale .pot.
+i18n-pot: central gettext-image wp-cli dist ## Extract the strings of the dist: any warning fails, and so does a stale .pot.
 	@mkdir -p $(I18N_DIR)
 	@out="$$($(WP_CLI) i18n make-pot $(DIST_DIR) $(I18N_DIR)/$(SLUG).pot --slug=$(SLUG) --domain=$(SLUG) --location=false 2>&1)"; status=$$?; \
 	  echo "$$out"; [ $$status -eq 0 ] || exit $$status; \
 	  if printf '%s\n' "$$out" | grep -E '^(Warning|Error):'; then echo "✖ wp i18n make-pot reported warnings (see above)"; exit 1; fi
-	@# The copyright line carries the current year and Project-Id-Version the
-	@# plugin's version: neither is a change of the strings.
-	@$(GETTEXT_CENTRAL) bash $(CENTRAL_IN)/scripts/plugin-i18n.sh form < $(I18N_DIR)/$(SLUG).pot | grep -v $(I18N_MOVING) > $(I18N_DIR)/extracted.pot
-	@grep -v $(I18N_MOVING) languages/$(SLUG).pot > $(I18N_DIR)/committed.pot
+	@# Only the strings are compared: the header (the first entry, its
+	@# copyright year, version and field order) is no change of them.
+	@$(GETTEXT_CENTRAL) bash $(CENTRAL_IN)/scripts/plugin-i18n.sh form < $(I18N_DIR)/$(SLUG).pot | sed '1,/^$$/d' > $(I18N_DIR)/extracted.pot
+	@sed '1,/^$$/d' languages/$(SLUG).pot > $(I18N_DIR)/committed.pot
 	@diff -u $(I18N_DIR)/committed.pot $(I18N_DIR)/extracted.pot \
 	  || { echo "✖ languages/$(SLUG).pot is not what the code gives: run \`make i18n-update\` and translate what it adds."; exit 1; }
 	@echo "✔ $$(grep -c '^msgid "' $(I18N_DIR)/extracted.pot) strings, the committed .pot up to date."
@@ -561,18 +569,26 @@ design-lint: central ## The CSS the branch changes, against the design system (s
 # -- pre-pr: everything a pull request and the merge queue run ------------
 # The one check before a pull request (DiluxOne/.github#479): on a fresh
 # clone, with nothing started before it, every check of the pull request and
-# the merge queue, one after the other, stopping at the first failure. Its
-# suites run on a network of its own (build/pre-pr, ports 8902/8903) started
-# fresh, and the single-site check on the Plugin Check environment; both are
-# stopped at the end, also when a check fails, so the next run starts from
-# the same state. The integration suite is told its network's host
+# the merge queue, one after the other, stopping at the first failure. It has
+# two parts. This Makefile's, `pre-pr-own`, runs first: the checks the
+# organisation's part has no step for, and the steps of it that
+# .github/review-policy.yml names in `pre-pr-own:` (the translations, and the
+# integration and end-to-end suites, which need this network's host and
+# their specs' own wp-env). Then the organisation's, dx.mk (kept in step by
+# DiluxOne/.github, never edited here): the security gate, PHPCS, PHPStan,
+# Psalm, the unit suite, the review rules and the string extraction, every
+# PHP step in a PHP image. The suites of the first part run on a network of
+# its own (build/pre-pr-own, ports 8902/8903) started fresh, and the
+# single-site check on the Plugin Check environment; both are stopped at the
+# end of that part, also when a check fails, so the next run starts from the
+# same state. The integration suite is told its network's host
 # (WPMUS_TESTS_HOST: its bootstrap reads the root .wp-env.json's otherwise).
 # The suites run as CI runs them (CI=1, no Xdebug): the
 # coverage floors are `make coverage`, a target of their own. CodeQL runs on
 # GitHub only. PRE_PR_FAIL=<step> makes that step fail, to test the stop.
-PRE_PR_DIR   := $(CURDIR)/build/pre-pr
-PRE_PR_STEPS := install central lint stan psalm unit unit-min syntax i18n-form i18n-complete i18n-pot \
-                readme changelog markers plugin-check review-rules design-system docs i18n-mo env \
+PRE_PR_DIR   := $(CURDIR)/build/pre-pr-own
+PRE_PR_STEPS := install central unit-min syntax i18n-form i18n-complete i18n-pot \
+                readme changelog markers plugin-check design-system docs i18n-mo env \
                 integration e2e e2e-single
 PRE_PR_FAIL  ?=
 PRE_PR_ENV_JS := const fs = require("fs"), [dir, port, testsPort, out] = process.argv.slice(1); \
@@ -582,7 +598,7 @@ PRE_PR_ENV_JS := const fs = require("fs"), [dir, port, testsPort, out] = process
 SUBMAKE      := $(MAKE) --no-print-directory
 
 .PHONY: pre-pr-env
-pre-pr-env: ## Start pre-pr's own network (build/pre-pr, http://localhost:8902), fresh.
+pre-pr-env: ## Start pre-pr's own network (build/pre-pr-own, http://localhost:8902), fresh.
 	@mkdir -p "$(PRE_PR_DIR)"
 	@# .wp-env.json as it is, but the checkout and the e2e mu-plugin mounted
 	@# from here and the ports of its own.
@@ -593,14 +609,19 @@ pre-pr-env: ## Start pre-pr's own network (build/pre-pr, http://localhost:8902),
 pre-pr-down: ## Stop pre-pr's own network.
 	@[ -f "$(PRE_PR_DIR)/.wp-env.json" ] && cd "$(PRE_PR_DIR)" && npx @wordpress/env stop 2>/dev/null || true
 
-.PHONY: pre-pr
-pre-pr: ## Every check the pull request and the merge queue run, on a fresh clone, starting and stopping what it needs.
+# The organisation's part runs from the same checkout of DiluxOne/.github.
+export DX_CENTRAL := $(abspath $(CENTRAL))
+
+.PHONY: pre-pr pre-pr-own
+pre-pr: pre-pr-own ## Every check the pull request and the merge queue run, on a fresh clone, starting and stopping what it needs.
+
+pre-pr-own: ## This repository's part of pre-pr, before the organisation's (dx.mk).
 	@set -euo pipefail; \
 	steps=" $(PRE_PR_STEPS) "; \
 	if [ -n "$(PRE_PR_FAIL)" ] && [[ "$$steps" != *" $(PRE_PR_FAIL) "* ]]; then echo "✖ PRE_PR_FAIL=$(PRE_PR_FAIL) is not a step: $(PRE_PR_STEPS)"; exit 2; fi; \
 	stop() { status=$$?; trap - EXIT; echo "▶ stopping the pre-pr and Plugin Check environments"; \
 	  cd "$(CURDIR)"; $(SUBMAKE) pre-pr-down plugin-check-down >/dev/null 2>&1 || true; \
-	  if [ $$status -eq 0 ]; then echo "✔ Every check of the pull request and the merge queue passed."; \
+	  if [ $$status -eq 0 ]; then echo "✔ This repository's part of pre-pr passed; the organisation's (dx.mk) follows."; \
 	  else echo "✖ make pre-pr failed at: $$current"; fi; exit $$status; }; \
 	current=; trap stop EXIT; trap 'exit 130' INT TERM; \
 	step() { current=$$1; shift; echo; echo "▶ $$current"; \
@@ -608,10 +629,6 @@ pre-pr: ## Every check the pull request and the merge queue run, on a fresh clon
 	  "$$@"; }; \
 	step install         $(SUBMAKE) install; \
 	step central         $(SUBMAKE) central; \
-	step lint            $(SUBMAKE) lint; \
-	step stan            $(SUBMAKE) stan; \
-	step psalm           $(SUBMAKE) psalm; \
-	step unit            $(SUBMAKE) test-unit; \
 	step unit-min        $(SUBMAKE) test-unit-min; \
 	step syntax          $(SUBMAKE) syntax; \
 	step i18n-form       $(SUBMAKE) i18n-form; \
@@ -621,7 +638,6 @@ pre-pr: ## Every check the pull request and the merge queue run, on a fresh clon
 	step changelog       $(SUBMAKE) changelog-check; \
 	step markers         $(SUBMAKE) markers-check; \
 	step plugin-check    $(SUBMAKE) plugin-check; \
-	step review-rules    $(SUBMAKE) review-rules; \
 	step design-system   $(SUBMAKE) design-lint; \
 	step docs            $(SUBMAKE) docs-check; \
 	step i18n-mo         $(SUBMAKE) i18n-mo; \
@@ -693,3 +709,7 @@ deploy-test: ## Copy what ships into a real site for manual smoke-testing (SITE=
 clean: plugin-check-down ## Remove caches, build artefacts, and temporary files.
 	rm -rf build .phpunit.result.cache .phpunit-integration.result.cache .phpunit.cache .phpcs-cache .phpstan .psalm
 	@echo "✔ Cleaned."
+
+# The organisation's part of `make pre-pr` (see pre-pr-own above). Last, so a
+# bare `make` keeps running this Makefile's own first target.
+include dx.mk

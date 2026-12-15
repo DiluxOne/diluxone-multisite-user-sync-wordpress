@@ -158,7 +158,11 @@ flow above.
    Plugin Check, the review rules, the design-system lint, the docs check,
    then the integration suite, the end-to-end suite and the single-site
    check on a network of its own (8902/8903), which it stops at the end,
-   also when a check fails. The coverage floors are `make coverage`, run by
+   also when a check fails. It runs in two parts: this Makefile's
+   (`pre-pr-own`), then the organisation's (`dx.mk`, kept in step by
+   DiluxOne/.github: never edit it here; `pre-pr-own:` in
+   `.github/review-policy.yml` names its steps the first part runs
+   instead). The coverage floors are `make coverage`, run by
    hand. Then the organisation's local review: `dx check` runs `make pre-pr`
    and then it, or run it yourself with
    `make review-local REVIEW_ARGS="--title '…' --body-file .git/dx/pr.md"`.
