@@ -54,7 +54,6 @@ composer lint
 composer stan
 composer psalm:taint
 KIND=wordpress-plugin python3 "$$central/scripts/unit-suite.py" run
-if [ -d languages ]; then bash "$$central/scripts/plugin-i18n.sh" check languages; fi
 npm ci --no-audit --no-fund
 bash "$$central/kinds/wordpress-plugin/offline-setup.sh" apply
 WP_ENV_CORE=$$(bash "$$central/kinds/wordpress-plugin/wp-core.sh")
@@ -65,10 +64,6 @@ export WP_ENV_PORT WP_ENV_TESTS_PORT WP_BASE_URL="http://localhost:$$WP_ENV_PORT
 slug=$${PWD##*/}
 (cd build/pre-pr && npx wp-env start)
 (export DX_OFFLINE_DIR="$$PWD/build/dx-offline"; cd build/pre-pr && bash "$$central/kinds/wordpress-plugin/offline-setup.sh" block)
-targets=$$(python3 "$$central/scripts/pre-pr.py" integration-targets)
-for site in $$targets; do if [ "$$site" = network ]; then (cd build/pre-pr && bash "$$central/kinds/wordpress-plugin/network-setup.sh" "$$slug"); fi; echo "pre-pr: integration suite, $$site"; (cd build/pre-pr && npx wp-env run tests-cli sh -c "cd wp-content/plugins/$$slug && php vendor/bin/phpunit -c phpunit-integration.xml"); done
-plan=$$(git diff --name-only origin/main...HEAD | DIR=. REPO_POLICY=.github/review-policy.yml python3 "$$central/scripts/repro-ways.py" affected 2>/dev/null) || plan='{"targeted":false}'
-if grep -rqsE --include="*.[cm]js" --include="*.js" --include="*.ts" "wp-env.{0,4}run" tests/e2e playwright.config.*; then echo "pre-pr: E2E left to the pull request: its specs call wp-env run from the checkout, which reaches the checkout's own environment (make env), not the pre-pr's; name e2e in pre-pr-own to run them yourself" >&2; else TARGETED=$$plan RUN="npx playwright test" SITE=single CENTRAL=$$central bash "$$central/scripts/e2e-run.sh" run; fi
 tree=$$(STAGE_ROOT=$$(mktemp -d) bash "$$central/scripts/stage-plugin.sh" "$${PWD##*/}")
 php "$$central/scripts/review-rules.php" --kind wordpress-plugin --repo . --tree "$$tree"
 if command -v wp >/dev/null; then out=$$(wp i18n make-pot "$$tree" "$$tree.pot" 2>&1) || { printf "%s\n" "$$out" >&2; exit 1; }; if printf "%s\n" "$$out" | grep -E "^(Warning|Error):" >&2; then echo "pre-pr: wp i18n make-pot reported warnings, as the i18n check of the pull request does" >&2; exit 1; fi; fi

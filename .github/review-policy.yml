@@ -32,6 +32,13 @@ kind-settings:
   plugin-check:
     ignore-codes: [trademarked_term]
 
+# The steps of the kind's `make pre-pr` (dx.mk) this repository runs itself,
+# in its Makefile's `pre-pr-own`: the translations (also the extraction
+# against the committed .pot and the compiled .mo), and the integration and
+# end-to-end suites, on a network of its own whose host the integration
+# bootstrap is told and whose wp-env the end-to-end specs call.
+pre-pr-own: [translations, integration, e2e]
+
 # Every review setting can be overridden here, key by key; what is left out
 # keeps the organisation's default. Uncomment to change it for this
 # repository only.

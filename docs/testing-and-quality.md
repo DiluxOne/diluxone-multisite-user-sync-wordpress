@@ -204,7 +204,7 @@ started before it (no `make env`): on a fresh clone it installs the tools
 at the ref [`plugin-checks.yml`](../.github/workflows/plugin-checks.yml)
 calls, and runs, one after the other and stopping at the first failure:
 
-1. PHPCS, PHPStan, Psalm, the unit suite on PHP 8.5 and on PHP 8.3;
+1. the unit suite on PHP 8.3;
 2. `php -l` on every shipped PHP file, on PHP 8.3 to 8.5 (`make syntax`);
 3. the translations: in the form that merges, complete, the `.pot` up to date
    and extracted with no warning (`make i18n-form`, `i18n-check`, `i18n-pot`);
@@ -214,15 +214,25 @@ calls, and runs, one after the other and stopping at the first failure:
    and the markers against what was released (`make readme-check`,
    `changelog-check`, `markers-check`; the last needs `gh` logged in, and
    without it says it did not run: CI runs it on every pull request);
-5. Plugin Check, the kind's review rules, the design-system lint of the CSS
-   the branch changes, the docs check;
-6. the `.mo` compiled, then on a network of its own (`build/pre-pr`,
+5. Plugin Check, the design-system lint of the CSS the branch changes, the
+   docs check;
+6. the `.mo` compiled, then on a network of its own (`build/pre-pr-own`,
    8902/8903, started fresh) the integration suite and the end-to-end suite,
    and the single-site check on the Plugin Check environment, all with
-   `CI=1` as CI runs them.
+   `CI=1` as CI runs them;
+7. then the organisation's part, [`dx.mk`](../dx.mk) (kept in step by
+   DiluxOne/.github, never edited here): the security gate, PHPCS, PHPStan,
+   Psalm, the unit suite, the kind's review rules and the string
+   extraction, every PHP step in a PHP image. `pre-pr-own:` in
+   [`.github/review-policy.yml`](../.github/review-policy.yml) names the
+   steps of it that the steps above run instead (the translations, the
+   integration and end-to-end suites).
 
-At the end, and when any step fails, it stops its network and the Plugin
-Check one, so the next run starts from the same state. It runs the suites
+Steps 1 to 6 are this Makefile's `make pre-pr-own`, a prerequisite of
+`pre-pr`.
+
+At the end of its own part, and when any step fails, it stops its network
+and the Plugin Check one, so the next run starts from the same state. It runs the suites
 without Xdebug, as CI does: the coverage floors are `make coverage`, run by
 hand. CodeQL runs on GitHub only. `PRE_PR_FAIL=<step>` makes one step fail on
 purpose; [`tests/tooling/pre-pr.sh`](../tests/tooling/pre-pr.sh) uses it to
