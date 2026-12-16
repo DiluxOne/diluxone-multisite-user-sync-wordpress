@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 141,
+  "prd_sha256": "83099e49ec2c3452b82cc3f224b976bd46f17730a43fdf42920a91e4ca72ae3d",
+  "prd": "### Problem\n\n`make pre-pr` is the one check before a pull request in every repository (DiluxOne/.github#479): the organisation writes it from the pack of the repository's kind (`pre-pr-make`) into dx.mk, which its Makefile includes, so the person, the agents and the autopilot run the same checks. .distignore differ here.\n\n### Scope\n\n- `.distignore`, as DiluxOne/.github keeps it for this repository.\n\n### Out of scope\n\n- Any other file.\n\n### Acceptance criteria\n\n- C1: Given the pull request merged, when `scripts/sync-repos.py` in DiluxOne/.github runs again for this repository, then it finds these files in step.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-16T13:21:50Z",
+  "policy": "DiluxOne/.github@ad84f46726de"
+}
