@@ -11,14 +11,6 @@ DX_RUN ?= docker run --rm -i
 export DX_PHP_IMAGE DX_RUN
 .PHONY: pre-pr
 define DX_PRE_PR
-dx_finally() {
-  rc=$$?
-  (cd build/pre-pr && npx wp-env destroy --force) || true
-  rm -rf build/pre-pr || true
-  bash "$${DX_CENTRAL:-.dx-central}/kinds/wordpress-plugin/offline-setup.sh" restore || true
-  exit $$rc
-}
-trap dx_finally EXIT
 dx_central=$${DX_CENTRAL:-.dx-central}
 test -f "$$dx_central/scripts/security-gate.py" || { echo "pre-pr: DX_CENTRAL ($$dx_central) is not a checkout of DiluxOne/.github" >&2; exit 1; }
 python3 "$$dx_central/scripts/security-gate.py" install
@@ -54,16 +46,6 @@ composer lint
 composer stan
 composer psalm:taint
 KIND=wordpress-plugin python3 "$$central/scripts/unit-suite.py" run
-npm ci --no-audit --no-fund
-bash "$$central/kinds/wordpress-plugin/offline-setup.sh" apply
-WP_ENV_CORE=$$(bash "$$central/kinds/wordpress-plugin/wp-core.sh")
-export WP_ENV_CORE
-ports=$$(python3 "$$central/scripts/pre-pr.py" wp-env build/pre-pr)
-read -r WP_ENV_PORT WP_ENV_TESTS_PORT <<< "$$ports"
-export WP_ENV_PORT WP_ENV_TESTS_PORT WP_BASE_URL="http://localhost:$$WP_ENV_PORT" WP_NETWORK_URL="http://localhost:$$WP_ENV_TESTS_PORT"
-slug=$${PWD##*/}
-(cd build/pre-pr && npx wp-env start)
-(export DX_OFFLINE_DIR="$$PWD/build/dx-offline"; cd build/pre-pr && bash "$$central/kinds/wordpress-plugin/offline-setup.sh" block)
 tree=$$(STAGE_ROOT=$$(mktemp -d) bash "$$central/scripts/stage-plugin.sh" "$${PWD##*/}")
 php "$$central/scripts/review-rules.php" --kind wordpress-plugin --repo . --tree "$$tree"
 if command -v wp >/dev/null; then out=$$(wp i18n make-pot "$$tree" "$$tree.pot" 2>&1) || { printf "%s\n" "$$out" >&2; exit 1; }; if printf "%s\n" "$$out" | grep -E "^(Warning|Error):" >&2; then echo "pre-pr: wp i18n make-pot reported warnings, as the i18n check of the pull request does" >&2; exit 1; fi; fi
