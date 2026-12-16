@@ -169,8 +169,8 @@ final class ToolingVersionsTest extends TestCase {
 
 	public function test_dependabot_ignores_phpunit_13(): void {
 		$yaml = $this->read( '.github/dependabot.yml' );
-		$pos  = strpos( $yaml, 'package-ecosystem: "composer"' );
-		$this->assertNotFalse( $pos, 'dependabot.yml has a composer entry.' );
+		$this->assertSame( 1, preg_match( '/package-ecosystem:\s*"?composer"?\s*$/m', $yaml, $match, PREG_OFFSET_CAPTURE ), 'dependabot.yml has a composer entry.' );
+		$pos   = $match[0][1];
 		$entry = substr( $yaml, $pos );
 		$next  = strpos( $entry, 'package-ecosystem:', 1 );
 		if ( false !== $next ) {
