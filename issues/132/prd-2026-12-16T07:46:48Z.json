@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 132,
+  "prd_sha256": "f584aa755b97d2bb44da1fd4d3220c3de2a3dbd1df42a6dc82dd19ffc1a9fabe",
+  "prd": "### Problem\n\nThe organisation keeps each repository's Dependabot configuration in step with the template of its kind, because GitHub reads it only from the repository: .github/dependabot.yml differs here from it.\n\nIt brings the repository in line with DiluxOne/.github at d0d01f7a701b4c95fb146be8a6cb3bf9c95ade71 (https://github.com/DiluxOne/.github/commit/d0d01f7a701b4c95fb146be8a6cb3bf9c95ade71). The autonomy policy accepts this issue (policy/autonomy.yml, lane org-sync), and its pull request merges on its own only while it changes nothing but what that commit holds, and no job's permissions or secrets.\n\n### Scope\n\n- `.github/dependabot.yml`, as DiluxOne/.github keeps it for this repository.\n\n### Out of scope\n\n- Any other file.\n\n### Acceptance criteria\n\n- C1: Given the pull request merged, when `scripts/sync-repos.py` in DiluxOne/.github runs again for this repository, then it finds these files in step.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-16T07:46:48Z",
+  "policy": "DiluxOne/.github@beb3b6eeaf72"
+}
