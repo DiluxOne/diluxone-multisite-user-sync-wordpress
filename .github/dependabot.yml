@@ -1,95 +1,80 @@
-# Dependabot configuration for DiluxOne Multisite User Sync (wpm-user-sync).
+# Dependabot, as DiluxOne/.github keeps it for every repository: this file is
+# written from kinds/wordpress-plugin/dependabot.yml there by
+# scripts/sync-repos.py, with only the ecosystems this repository has, and the
+# drift check reports any difference.
+# Change it there, not here. A repository's own directories or `ignore` for
+# an ecosystem live in DiluxOne/.github's repos.yml (`dependabot`).
 #
-# Why this exists, even though the published plugin has zero production
-# dependencies: the GitHub Actions this repository's own workflows use are
-# a supply-chain surface. Dependabot watches them; the shared workflows in
-# DiluxOne/.github have their own Dependabot.
+# Every dependency is kept on its latest version: checked daily, no cooldown,
+# majors included, one grouped pull request per ecosystem. Security updates
+# are on (repos.yml, `security`) and grouped the same way. Titles come out as
+# "ci(deps): Bump …", "build(deps): Bump …" or "build(deps-dev): Bump …",
+# which the conventions check accepts.
 #
-# Also covers npm devDependencies (@wordpress/env, Playwright), which run
-# locally and in CI. None of these dependencies ever ship to wp.org —
-# they are excluded from the deploy via .distignore.
-#
-# Schedule is weekly with grouping enabled — at most 1–2 PRs per week,
-# not one per package. Combined with branch protection (CI must pass
-# before merge), Dependabot PRs that go green can be merged confidently.
-
-# Commit prefix + include: scope yields Conventional Commit titles that
-# the shared conventions check accepts: "ci(deps): Bump …", "build(deps-dev): Bump …".
-
+# A plugin's npm and Composer packages are mostly the tools that build and
+# test it (its .distignore decides what reaches wordpress.org); they are kept
+# current all the same, like anything it ships.
 version: 2
 updates:
-  # Any action a workflow here uses. The shared workflows of DiluxOne/.github
-  # are called at `v5` (nothing pinned, DiluxOne/.github#136), so there is
-  # nothing of theirs to bump; their group stays in case a pin ever comes back.
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  # The actions this repository's workflows use. The shared workflows of
+  # DiluxOne/.github are called at a major tag (`@v7`), never pinned, so
+  # there is nothing of theirs to bump.
+  - package-ecosystem: github-actions
+    directories: ["/"]
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: daily
       time: "09:00"
-      timezone: "America/Argentina/Buenos_Aires"
-    open-pull-requests-limit: 3
+      timezone: America/Argentina/Buenos_Aires
     groups:
-      diluxone-central:
-        patterns:
-          - "DiluxOne/.github*"
       github-actions:
-        patterns:
-          - "*"
-    labels:
-      - "dependencies"
-      - "github-actions"
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    labels: [dependencies, github-actions]
     commit-message:
-      prefix: "ci"
-      include: "scope"
+      prefix: ci
+      include: scope
 
-  # npm dev dependencies (@wordpress/env, Playwright). We never ship npm
-  # packages, so all updates are dev-only.
-  - package-ecosystem: "npm"
-    directory: "/"
+  # npm packages (package.json). The requirement in the manifest rises with
+  # each new version, not only the lockfile.
+  - package-ecosystem: npm
+    directories: ["/"]
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: daily
       time: "09:00"
-      timezone: "America/Argentina/Buenos_Aires"
-    open-pull-requests-limit: 3
+      timezone: America/Argentina/Buenos_Aires
+    versioning-strategy: increase
     groups:
-      dev-dependencies:
-        dependency-type: "development"
-        patterns:
-          - "*"
-    labels:
-      - "dependencies"
-      - "npm"
+      npm:
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    labels: [dependencies, npm]
     commit-message:
-      prefix: "build"
-      include: "scope"
+      prefix: build
+      include: scope
 
-  # Composer dev dependencies (PHPUnit, brain/monkey, mockery, PHPStan,
-  # Psalm, WPCS). All dev-only; the plugin runtime never invokes Composer,
-  # and vendor/ never reaches wp.org (.distignore).
-  - package-ecosystem: "composer"
-    directory: "/"
+  # Composer packages (composer.json), the same way.
+  - package-ecosystem: composer
+    directories: ["/"]
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: daily
       time: "09:00"
-      timezone: "America/Argentina/Buenos_Aires"
-    open-pull-requests-limit: 3
+      timezone: America/Argentina/Buenos_Aires
+    versioning-strategy: increase
     groups:
-      composer-dev:
-        dependency-type: "development"
-        patterns:
-          - "*"
-    # PHPUnit 13 needs PHP 8.4, and the plugin's minimum (and
-    # config.platform.php in composer.json) is PHP 8.3: it cannot resolve
-    # until the minimum is raised, so Dependabot stays on PHPUnit 12.
+      composer:
+        patterns: ["*"]
+      composer-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    labels: [dependencies, composer]
+    commit-message:
+      prefix: build
+      include: scope
+    # This repository's own, from DiluxOne/.github repos.yml (`dependabot`).
     ignore:
       - dependency-name: "phpunit/phpunit"
         versions: [">=13"]
-    labels:
-      - "dependencies"
-      - "composer"
-    commit-message:
-      prefix: "build"
-      include: "scope"
