@@ -101,6 +101,10 @@ step-by-step flow with its commands is in
    the flow stalls, report it as a gap of the engine, in one issue in
    DiluxOne/.github with the full URL of the stalled item, never as a
    manual step for a person.
+12. **A DiluxOne plugin's development build** (`X.Y.Z-dev.N`, on its
+   Releases under the tag `dev`) is tried on DiluxOne's own sites first,
+   and nothing is published without the maintainer's OK: how, in
+   [DiluxOne/.github, `docs/plugin-releases.md`](https://github.com/DiluxOne/.github/blob/main/docs/plugin-releases.md#development-builds-and-how-diluxones-own-sites-use-them).
 <!-- dx:org:end -->
 
 What follows is this repository's own: what an agent working here (Claude
