@@ -11,18 +11,18 @@
         "php": ">=8.3"
     },
     "require-dev": {
-        "brain/monkey": "^2.7",
+        "brain/monkey": "^2.8",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-        "humanmade/psalm-plugin-wordpress": "^3.2",
+        "humanmade/psalm-plugin-wordpress": "^3.3",
         "mockery/mockery": "^1.6.15",
         "phpcompatibility/php-compatibility": "^10.0@alpha",
         "phpcompatibility/phpcompatibility-paragonie": "^2.0@alpha",
         "phpcompatibility/phpcompatibility-wp": "^3.0@alpha",
-        "phpstan/extension-installer": "^1.4.3",
-        "phpstan/phpstan": "^2.3",
+        "phpstan/extension-installer": "^1.4.4",
+        "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^12.5",
         "szepeviktor/phpstan-wordpress": "^2.0",
-        "vimeo/psalm": "^7.4",
+        "vimeo/psalm": "^7.47",
         "wp-coding-standards/wpcs": "^3.4"
     },
     "autoload": {
