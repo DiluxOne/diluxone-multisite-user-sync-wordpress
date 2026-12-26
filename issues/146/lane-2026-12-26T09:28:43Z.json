@@ -1,0 +1,16 @@
+{
+  "kind": "lane-decision",
+  "issue": 146,
+  "lane": "org-sync",
+  "decided_by": "policy",
+  "decided": "policy",
+  "rule": "policy/autonomy.yml#lanes.org-sync",
+  "policy": "DiluxOne/.github@bf7ed905939d16aa2588684c531450e77cef4f4a",
+  "at": "2026-12-26T09:28:43Z",
+  "run": "https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/51928268098",
+  "evidence": {
+    "label": "lane:org-sync",
+    "labelled_by": "dilux-bot[bot]",
+    "verdict": "accept"
+  }
+}
