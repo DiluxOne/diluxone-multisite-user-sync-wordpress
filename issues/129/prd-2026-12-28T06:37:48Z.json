@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 129,
+  "prd_sha256": "8497fef939c5c07cc74f074601da43002d50b312a6938fbcd8356f6b0e3e3ab8",
+  "prd": "### Problem\n\nThe nightly run on `main` failed on 2026-12-28 at `7ee7dad` (https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/52240511115). Nothing merged caused it: the run tests the code of `main` as it was already tested, against today's platform and tools, so something drifted.\n\nWhat failed in the run:\n\n- the job `tests / E2E (Playwright)`, at the step `Run npx wp-env start`, `Run npx wp-env stop`\n\nThe failing tests:\n\n`tests / E2E (Playwright) \u203a Run npx wp-env start` (the job `tests / E2E (Playwright)`).\n\n`tests / E2E (Playwright) \u203a Run npx wp-env stop` (the job `tests / E2E (Playwright)`).\n\nReproduced by: https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/52240511115 nightly run on main.\n\n### Scope\n\n- Make the failing tests pass on `main`, in the code or the setup they exercise.\n- After the merge, the next nightly run on `main` checks it: when it is red again, the engine opens this issue again (scripts/weekly-failure.sh).\n\n### Out of scope\n\n- The nightly run's schedule and what it tests.\n- Skipping, deleting or weakening a failing test to make the run green.\n\n### Acceptance criteria\n\n- C1: Given main at `7ee7dad`, when `tests / E2E (Playwright) \u203a Run npx wp-env start` runs, then it passes.\n- C2: Given main at `7ee7dad`, when `tests / E2E (Playwright) \u203a Run npx wp-env stop` runs, then it passes.\n\n### Criticality\n\nNormal",
+  "accepted_by": "policy (lane bugfix-reproduced)",
+  "at": "2026-12-28T06:37:48Z",
+  "policy": "DiluxOne/.github@f2f071ac0eca"
+}
