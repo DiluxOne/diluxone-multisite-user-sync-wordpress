@@ -40,6 +40,7 @@ the URL, and WP-CLI runs in that project's containers.
 | [`support/layout.ts`](support/layout.ts) | The layout invariants: overlap, overflow, blank boxes, hidden elements still drawn, sideways scroll, at 1600/1280/960/782 px. |
 | [`mu-plugin/wpmus-e2e.php`](mu-plugin/wpmus-e2e.php) | Test-only; its folder is mapped as mu-plugins by `.wp-env.json` and the Plugin Check environment: turns the plugin's public filters from the network option `wpmus_e2e_knobs` (inline limit, batch size, time limit, excluded sites, replicating administrator), can hold WP-Cron for web requests so a queued sync can be looked at before it moves, and can pause the first background batch so a test changes the queue while a run works on it. |
 | [`mu-plugin/wpmus-coverage.php`](mu-plugin/wpmus-coverage.php) | Test-only: while `make coverage` runs, records the plugin lines each request executes into `build/coverage/e2e/`. Does nothing otherwise. |
+| [`mu-plugin/dx-offline.php`](mu-plugin/dx-offline.php) | Does nothing: the mount point CI's offline step bind-mounts the organisation's offline must-use plugin over. Committed so Docker never creates it in the shared folder while wp-env's containers start together, a race that made `wp-env start` fail. Do not remove it. |
 
 Tests act as a person does: the forms, the menus, the buttons. WP-CLI only
 sets a case up and reads the result, and runs WP-Cron's event when a test
