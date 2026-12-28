@@ -78,9 +78,20 @@ function containerOf(service: string, project: string): string | null {
 	return found;
 }
 
+/**
+ * WordPress spawns WP-Cron at the end of every request that finds an event
+ * due, WP-CLI's included: it takes WP-Cron's lock for a minute, then posts to
+ * the site's URL, which the cli container cannot reach. The spawn is lost and
+ * the lock stays, so no visit could spawn WP-Cron for a minute: on a fresh
+ * network, where WordPress's own events are due, every call did it, and the
+ * specs that wait for a visit's spawn timed out. The suite's WP-CLI never
+ * spawns WP-Cron; `wp cron event run` still runs an event when asked.
+ */
+const NO_SPAWN = "--exec=defined( 'DISABLE_WP_CRON' ) || define( 'DISABLE_WP_CRON', true );";
+
 export function wp(args: string[], options: CliOptions = {}): string {
 	const service = options.container ?? 'cli';
-	const command = ['wp', ...args, ...(options.url ? [`--url=${options.url}`] : [])];
+	const command = ['wp', NO_SPAWN, ...args, ...(options.url ? [`--url=${options.url}`] : [])];
 	const project = options.cwd ?? DEV_ENV;
 	const direct = containerOf(service, project);
 	const [file, argv, cwd] = direct
