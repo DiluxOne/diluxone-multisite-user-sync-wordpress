@@ -1,0 +1,17 @@
+{
+  "kind": "lane-decision",
+  "issue": 129,
+  "lane": "bugfix-reproduced",
+  "decided_by": "policy",
+  "decided": "policy",
+  "rule": "policy/autonomy.yml#lanes.bugfix-reproduced",
+  "policy": "DiluxOne/.github@f2f071ac0eca",
+  "at": "2026-12-28T06:37:46Z",
+  "run": "https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/52240917832",
+  "evidence": {
+    "why": "accepted by policy: lane bugfix-reproduced, opened by run 52240511115",
+    "run": "https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/52240917832",
+    "reproduced_by": "https://github.com/DiluxOne/diluxone-multisite-user-sync-wordpress/actions/runs/52240511115",
+    "kind": "nightly"
+  }
+}
