@@ -60,6 +60,11 @@ for a change of Xdebug mode. [`wpmus-e2e.php`](../tests/e2e/mu-plugin/wpmus-e2e.
 does nothing until the end-to-end suite writes its network option
 `wpmus_e2e_knobs`; [`wpmus-coverage.php`](../tests/e2e/mu-plugin/wpmus-coverage.php)
 does nothing outside `make coverage`.
+[`dx-offline.php`](../tests/e2e/mu-plugin/dx-offline.php) does nothing at
+all: it is the mount point of the organisation's offline must-use plugin,
+which CI's offline step bind-mounts over it. It is committed so that Docker
+never creates that file in the shared folder while wp-env's containers start
+together, a race that made `wp-env start` fail (#129). Do not remove it.
 
 ### Trying the triggers by hand
 
